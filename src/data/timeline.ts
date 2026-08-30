@@ -128,6 +128,7 @@ export const projects: TimelineEntry[] = [
     sortKey: 2025 * 12 + 12,
     summary:
       "Deployed an end-to-end market-making system for BTC prediction markets with $10k+ volume across 100+ markets. Modeled fill probabilities with survival analysis (random survival forest, Cox PH) using time-split CV. Estimated execution quality (markouts) with random forest (quantile regression), using Treelite for low-latency inference. Optimized quoting via EV maximization over spread/size/timing using a thin-plate spline surface.",
+    images: ["/project_imgs/book.png"],
     links: [
       { label: "write-up", href: "/blog/tick-size-prediction-markets" },
     ],

@@ -15,6 +15,10 @@ with integer inventory and discrete tick size $\Delta$.
 
 For markets such as Kalshi, $\Delta$ is commonly $0.01$ and can be as small as $0.001$. Since the full price range has width $1$, the exchange grid is not always negligible relative to the price adjustments produced by a continuous market-making model.
 
+![A prediction-market order book with bids and asks resting on a discrete cent grid.](/project_imgs/book.png)
+
+*A live prediction-market order book. Every resting quote sits on a discrete cent grid, so the executable prices are exactly the admissible set $\mathcal P_\Delta$ we work with below.*
+
 Start with the Avellaneda-Stoikov reservation price
 
 $$

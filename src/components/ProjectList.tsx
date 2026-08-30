@@ -49,7 +49,7 @@ export function ProjectList({ title, subtitle, entries }: Props) {
                       src={src}
                       alt={`${entry.heading} preview`}
                       loading="lazy"
-                      className="max-h-20 max-w-[240px] rounded border border-line"
+                      className="max-h-28 max-w-full rounded border border-line"
                     />
                   ))}
                 </div>
