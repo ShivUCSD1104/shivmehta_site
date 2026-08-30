@@ -12,7 +12,7 @@ export function Nav() {
         </Link>
         <Link
           href="/blog"
-          className="font-mono text-[13px] text-muted transition-colors hover:text-ink"
+          className="font-mono text-[13px] text-muted transition-colors hover:[color:var(--link-blog)]"
         >
           blog
         </Link>

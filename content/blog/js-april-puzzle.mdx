@@ -11,6 +11,10 @@ This month's puzzle is:
 
 My interpretation, which I find simpler, is this. Let $x$ be the probability of labelling a node 0, so labelling it 1 has probability $1-x$. The question asks for the value of $x$ that yields a tree with a $50\%$ chance of at least one path whose nodes are all 0, or where only a single node is 1.
 
+![A labeled binary tree with a highlighted path down through nodes summing to at most one.](/project_imgs/js_puzzle.png)
+
+*A labeled binary tree. The red path traces a route down the tree that passes through at most one node labeled 1, exactly the event we are trying to make happen with probability one half.*
+
 To answer this, we can take advantage of the fact that the binary tree is a recursive structure, meaning we can solve a smaller case and extrapolate to the infinite tree.
 
 Consider a trivial, smaller case with 1 root and 2 children. There are two cases:

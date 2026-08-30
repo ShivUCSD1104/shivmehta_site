@@ -1,7 +1,15 @@
 .prose {
-  font-size: 16px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 17px;
   line-height: 1.72;
   color: var(--muted);
+}
+
+/* Headings stay on the sans/display face, not the serif body. */
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
 .prose > * + * {
@@ -26,13 +34,31 @@
 }
 
 .prose a {
-  color: var(--accent);
+  color: var(--link-web); /* default: external site */
   text-decoration: none;
   border-bottom: 1px solid var(--line);
-  transition: border-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+.prose a[href^="/"] {
+  color: var(--link-blog); /* internal / blog */
+}
+.prose a[href^="mailto:"] {
+  color: var(--link-email);
+}
+.prose a[href*="github.com"] {
+  color: var(--link-github);
+}
+.prose a[href*="pypi.org"] {
+  color: var(--link-pypi);
+}
+.prose a[href*="archive.shivmehta.com"] {
+  color: var(--link-archive);
 }
 .prose a:hover {
-  border-color: var(--accent);
+  border-color: currentColor;
+  opacity: 0.75;
 }
 
 .prose strong {

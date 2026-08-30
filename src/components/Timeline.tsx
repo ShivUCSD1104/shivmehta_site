@@ -15,7 +15,12 @@ export function Timeline({ title, subtitle, entries }: Props) {
   return (
     <section className="mx-auto max-w-content px-5 py-6">
       <div className="mb-8 flex items-baseline justify-between border-b border-line pb-3">
-        <h2 className="font-mono text-[13px] uppercase tracking-[0.16em] text-muted">
+        <h2 className="inline-flex items-center gap-2 font-mono text-[13px] uppercase tracking-[0.16em] text-muted">
+          <span
+            aria-hidden
+            className="inline-block h-2 w-2 rounded-[2px]"
+            style={{ background: "var(--link-archive)" }}
+          />
           {title}
         </h2>
         {subtitle && (

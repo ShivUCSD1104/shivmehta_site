@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllPostMeta, formatDate } from "@/lib/writing";
+import { tagColor } from "@/lib/tagColor";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -34,7 +35,7 @@ export default function BlogIndex() {
                 className="group block py-5 transition-colors"
               >
                 <div className="flex items-baseline justify-between gap-4">
-                  <h2 className="text-[17px] font-semibold text-ink transition-colors group-hover:text-accent">
+                  <h2 className="text-[17px] font-semibold text-ink transition-colors group-hover:[color:var(--link-blog)]">
                     {post.title}
                   </h2>
                   <time className="shrink-0 font-mono text-[12px] text-faint">
@@ -42,9 +43,18 @@ export default function BlogIndex() {
                   </time>
                 </div>
                 {post.summary && (
-                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">
+                  <p className="mt-1.5 font-serif text-[15px] leading-relaxed text-muted">
                     {post.summary}
                   </p>
+                )}
+                {post.tags && post.tags.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px]">
+                    {post.tags.map((t) => (
+                      <span key={t} style={{ color: tagColor(t) }}>
+                        {t}
+                      </span>
+                    ))}
+                  </div>
                 )}
               </Link>
             </li>

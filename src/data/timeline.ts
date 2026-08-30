@@ -19,6 +19,8 @@ export interface TimelineEntry {
   /** Optional real logo at /logos/<file>; falls back to the monogram tile. */
   logo?: string;
   links?: TimelineLink[];
+  /** Optional preview images shown under a project title on the home page. */
+  images?: string[];
   /** Optional inline KaTeX expression rendered beneath the entry. */
   math?: string;
 }
@@ -113,6 +115,7 @@ export const projects: TimelineEntry[] = [
     sortKey: 2026 * 12 + 5,
     summary:
       "A framework comparing trees, ReLU networks, and polyhedra on shared labeled grids via alignments; proved a general profile lower bound that gives exact tree complexities.",
+    images: ["/partition/halfspace.png"],
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/partition-geometry" },
       { label: "write-up", href: "/blog/partition-geometry" },
@@ -136,6 +139,7 @@ export const projects: TimelineEntry[] = [
     sortKey: 2025 * 12 + 4,
     summary:
       "Top 6% (peak rank 22 globally) in IMC Prosperity 3: ETF arbitrage, delta hedging, and volatility modeling.",
+    images: ["/project_imgs/imc.png"],
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/IMC-Prosperity-3" },
       { label: "write-up", href: "/blog/imc-prosperity" },
@@ -172,6 +176,7 @@ export const projects: TimelineEntry[] = [
     sortKey: 2024 * 12 + 12,
     summary:
       "Verified solutions to the Dec '24, Feb, Mar, and Apr '25 monthly puzzles.",
+    images: ["/project_imgs/js_puzzle.png"],
     links: [{ label: "write-up", href: "/blog/js-april-puzzle" }],
   },
   {

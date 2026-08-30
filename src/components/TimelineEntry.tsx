@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import type { TimelineEntry as Entry } from "@/data/timeline";
+import { linkClass } from "@/lib/linkKind";
 
 interface Props {
   entry: Entry;
@@ -66,7 +67,9 @@ export function TimelineEntry({ entry, mathHtml, isLast }: Props) {
       <p className="mt-0.5 flex flex-wrap items-baseline leading-snug">
         {entry.subheading && (
           <>
-            <span className="text-[14px] text-muted">{entry.subheading}</span>
+            <span className="font-mono text-[13px] text-muted">
+              {entry.subheading}
+            </span>
             <span aria-hidden className="px-1.5 text-line">
               ·
             </span>
@@ -78,7 +81,7 @@ export function TimelineEntry({ entry, mathHtml, isLast }: Props) {
       </p>
 
       {entry.summary && (
-        <p className="mt-2.5 max-w-prose text-[14.5px] leading-relaxed text-muted">
+        <p className="mt-2.5 max-w-prose font-serif text-[15px] leading-relaxed text-muted">
           {entry.summary}
         </p>
       )}
@@ -99,7 +102,7 @@ export function TimelineEntry({ entry, mathHtml, isLast }: Props) {
               href={l.href}
               target="_blank"
               rel="noreferrer"
-              className="font-mono text-[12px] text-accent transition-opacity hover:opacity-70"
+              className={`font-mono text-[12px] transition-opacity hover:opacity-70 ${linkClass(l.href, l.label)}`}
             >
               {l.label} ↗
             </a>

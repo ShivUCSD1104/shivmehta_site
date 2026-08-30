@@ -5,8 +5,11 @@
 /* KaTeX styles are imported per-component where math renders. */
 
 :root {
-  /* Display shares the Swiss grotesque body face (headings just go heavier). */
+  /* Names/titles/UI use the sans stack; body paragraphs use the serif. */
+  --font-sans: "GT America", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-sans);
+  --font-serif: "Iowan Old Style BT", Georgia, serif;
 
   /* Plain white — austere, technical (mechanize.work restraint) */
   --paper: #ffffff;
@@ -16,6 +19,33 @@
   --line: #e6e6e6;
   --accent: #b45c3a; /* muted terracotta */
   --accent-soft: #c9764f;
+
+  /* Per-type link colors (Jane Street-esque), readable on white */
+  --link-github: #2b8a3e; /* green   */
+  --link-pypi: #ae3ec9; /* grape   */
+  --link-blog: #f06595; /* pink    */
+  --link-web: #1971c2; /* blue    */
+  --link-email: #6741d9; /* violet  */
+  --link-archive: #f76707; /* orange  */
+}
+
+.lk-github {
+  color: var(--link-github);
+}
+.lk-pypi {
+  color: var(--link-pypi);
+}
+.lk-blog {
+  color: var(--link-blog);
+}
+.lk-web {
+  color: var(--link-web);
+}
+.lk-email {
+  color: var(--link-email);
+}
+.lk-archive {
+  color: var(--link-archive);
 }
 
 html {

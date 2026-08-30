@@ -1,4 +1,5 @@
 import type { TimelineEntry as Entry } from "@/data/timeline";
+import { linkClass } from "@/lib/linkKind";
 
 interface Props {
   title: string;
@@ -12,7 +13,12 @@ export function ProjectList({ title, subtitle, entries }: Props) {
   return (
     <section className="mx-auto max-w-content px-5 py-6">
       <div className="mb-2 flex items-baseline justify-between border-b border-line pb-3">
-        <h2 className="font-mono text-[13px] uppercase tracking-[0.16em] text-muted">
+        <h2 className="inline-flex items-center gap-2 font-mono text-[13px] uppercase tracking-[0.16em] text-muted">
+          <span
+            aria-hidden
+            className="inline-block h-2 w-2 rounded-[2px]"
+            style={{ background: "var(--link-blog)" }}
+          />
           {title}
         </h2>
         {subtitle && (
@@ -26,7 +32,7 @@ export function ProjectList({ title, subtitle, entries }: Props) {
             key={entry.heading}
             className="grid grid-cols-1 gap-1 border-b border-line py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] sm:gap-8"
           >
-            {/* Left: name + dates (table-like) */}
+            {/* Left: name + dates + optional preview thumbnails */}
             <div>
               <h3 className="text-[15.5px] font-semibold leading-snug text-ink">
                 {entry.heading}
@@ -34,12 +40,26 @@ export function ProjectList({ title, subtitle, entries }: Props) {
               <p className="mt-1 font-mono text-[12px] text-faint">
                 {entry.start} – {entry.end}
               </p>
+              {entry.images && entry.images.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {entry.images.map((src) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={src}
+                      src={src}
+                      alt={`${entry.heading} preview`}
+                      loading="lazy"
+                      className="max-h-20 max-w-[240px] rounded border border-line"
+                    />
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Right: description + links */}
             <div>
               {entry.summary && (
-                <p className="text-[14px] leading-relaxed text-muted">
+                <p className="font-serif text-[15px] leading-relaxed text-muted">
                   {entry.summary}
                 </p>
               )}
@@ -53,7 +73,7 @@ export function ProjectList({ title, subtitle, entries }: Props) {
                         href={l.href}
                         target={external ? "_blank" : undefined}
                         rel={external ? "noreferrer" : undefined}
-                        className="font-mono text-[12px] text-accent transition-opacity hover:opacity-70"
+                        className={`font-mono text-[12px] transition-opacity hover:opacity-70 ${linkClass(l.href, l.label)}`}
                       >
                         {l.label} {external ? "↗" : "→"}
                       </a>

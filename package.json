@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "sync-imgs": "node -e \"const fs=require('fs'),s='project_imgs',d='public/project_imgs';fs.rmSync(d,{recursive:true,force:true});if(fs.existsSync(s)){fs.mkdirSync(d,{recursive:true});for(const f of fs.readdirSync(s))if(!f.startsWith('.'))fs.copyFileSync(s+'/'+f,d+'/'+f)}\"",
+    "predev": "npm run sync-imgs",
     "dev": "next dev",
+    "prebuild": "npm run sync-imgs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

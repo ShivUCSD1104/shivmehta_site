@@ -1,13 +1,6 @@
-import { Inter, IBM_Plex_Mono } from "next/font/google";
+import { IBM_Plex_Mono } from "next/font/google";
 
-// Body + display.
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-// Metadata: dates, tags, labels.
+// Metadata: dates, tags, labels, roles. (Sans + serif are set in globals.css.)
 const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
@@ -15,4 +8,4 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-export const fontVariables = [inter.variable, plexMono.variable].join(" ");
+export const fontVariables = plexMono.variable;

@@ -1,4 +1,5 @@
 import { profile } from "@/data/profile";
+import { linkClass } from "@/lib/linkKind";
 
 export function Footer() {
   return (
@@ -12,7 +13,7 @@ export function Footer() {
                 href={link.href}
                 target={link.href.startsWith("http") ? "_blank" : undefined}
                 rel="noreferrer"
-                className="transition-colors hover:text-accent"
+                className={`transition-opacity hover:opacity-70 ${linkClass(link.href, link.label)}`}
               >
                 {link.label.toLowerCase()}
               </a>
@@ -20,7 +21,24 @@ export function Footer() {
           ))}
         </div>
         <p className="mt-4 font-mono text-[12px] text-faint">
-          © {new Date().getFullYear()} {profile.name} · built with Next.js, deployed on GitHub Pages
+          © {new Date().getFullYear()} {profile.name} · built with{" "}
+          <a
+            href="https://nextjs.org"
+            target="_blank"
+            rel="noreferrer"
+            className={`transition-opacity hover:opacity-70 ${linkClass("https://nextjs.org")}`}
+          >
+            Next.js
+          </a>
+          , deployed on{" "}
+          <a
+            href="https://pages.github.com"
+            target="_blank"
+            rel="noreferrer"
+            className={`transition-opacity hover:opacity-70 ${linkClass("https://pages.github.com")}`}
+          >
+            GitHub Pages
+          </a>
         </p>
       </div>
     </footer>

@@ -45,6 +45,10 @@ Our strategy focused on pricing and arbitraging the volcanic voucher by building
 
 Our success in round 3 shot us all the way up to 23rd place (after manual section correction), with a gain of 283,000 seashells through the algorithm section alone.
 
+![Pandera's Round 3 standing: 22nd worldwide with 514,163 shells.](/project_imgs/imc.png)
+
+*Our peak: 22nd worldwide in Round 3, 514,163 shells.*
+
 **Manual.** The manual section of round 3 is setting the right price to buy flippers off sea turtles, which can then be sold later on to realise profits for this manual section at 320 seashells each. Each sea turtle will accept the lowest bid that is over their reserve price. The distribution of the reserve prices is a piecewise uniform distribution from 160 to 200 seashells and from 250 to 320 seashells, 0 everywhere else. You get to bid once in this manner, and the second bid will be similar; however, the reserve price will be the average of all second bids instead. Unlike the first bid, your second bid will still have the chance to be traded, though that probability decreases rapidly the further down you go from the average.
 
 The optimal and expected gain was calculated to be at p = 200, however I had doubts in my own code and went with my teammate's solution of 195. This resulted in an 8% loss compared to the optimal for bid 1. For our second bid, the team went ahead with 295 (an optimistic bid above the assumed average), 10 more than 285, which seemed to have been the consensus within the Discord for the optimal second bid. With the final average being 287 (I assume with people trying to +1 the average, and those who are +1'ing those who bid 286), we sat comfortably with 50,000 seashells, 4,000 seashells or 8% off the optimal.

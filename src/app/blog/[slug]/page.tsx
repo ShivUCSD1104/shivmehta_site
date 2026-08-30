@@ -10,6 +10,7 @@ import rehypePrettyCode from "rehype-pretty-code";
 import "katex/dist/katex.min.css";
 
 import { getAllSlugs, getPost, formatDate } from "@/lib/writing";
+import { tagColor } from "@/lib/tagColor";
 import { Prose } from "@/components/Prose";
 
 export function generateStaticParams() {
@@ -45,7 +46,7 @@ export default async function WritingPost({
     <article className="mx-auto max-w-content px-5 pt-16 pb-6">
       <Link
         href="/blog"
-        className="font-mono text-[12px] text-faint transition-colors hover:text-accent"
+        className="font-mono text-[12px] text-faint transition-colors hover:[color:var(--link-blog)]"
       >
         ← blog
       </Link>
@@ -54,10 +55,12 @@ export default async function WritingPost({
         <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-ink">
           {post.title}
         </h1>
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-faint">
+        <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-[12px] text-faint">
           <time>{formatDate(post.date)}</time>
           {post.tags?.map((t) => (
-            <span key={t}>· {t}</span>
+            <span key={t} style={{ color: tagColor(t) }} className="text-[12px]">
+              {t}
+            </span>
           ))}
         </div>
       </header>
