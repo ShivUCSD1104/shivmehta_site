@@ -1,0 +1,183 @@
+export interface TimelineLink {
+  label: string;
+  href: string;
+}
+
+export interface TimelineEntry {
+  /** Primary line: organization / school / company / project name. */
+  heading: string;
+  /** Secondary line: role / degree. Optional (projects omit it). */
+  subheading?: string;
+  start: string;
+  end: string;
+  /** For reverse-chronological sort: higher = more recent. Roughly year*12 + month. */
+  sortKey: number;
+  /** 1–2 line paragraph. Omitted for confidential entries (e.g. Graviton). */
+  summary?: string;
+  /** Short initials for the logo tile when no real logo is supplied. */
+  monogram?: string;
+  /** Optional real logo at /logos/<file>; falls back to the monogram tile. */
+  logo?: string;
+  links?: TimelineLink[];
+  /** Optional inline KaTeX expression rendered beneath the entry. */
+  math?: string;
+}
+
+// ── Experience: education, research, and roles in one reverse-chron stream.
+export const experience: TimelineEntry[] = [
+  {
+    heading: "Graviton Research Capital",
+    subheading: "Quantitative Research Intern",
+    monogram: "G",
+    logo: "/logos/grc.jpeg",
+    start: "Jun 2026",
+    end: "Aug 2026",
+    sortKey: 2026 * 12 + 6,
+    // Intentionally no summary — confidential per employer.
+  },
+  {
+    heading: "UCSD Halıcıoğlu Data Science Institute",
+    subheading: "Undergraduate Researcher",
+    monogram: "HDSI",
+    logo: "/logos/HDSI.jpeg",
+    start: "2026",
+    end: "Present",
+    sortKey: 2026 * 12 + 5,
+    summary:
+      "Studying feature representations and latent geometry across diffusion timesteps with Dr. Yusu Wang, and steering methods for more controllable, efficient diffusion models.",
+  },
+  {
+    heading: "SEELab, UCSD CSE Department",
+    subheading: "Undergraduate Researcher",
+    monogram: "SE",
+    logo: "/logos/see.jpg",
+    start: "2025",
+    end: "2026",
+    // Ordered just below Astera Holdings (24306) by request.
+    sortKey: 2025 * 12 + 3,
+    summary:
+      "Improved numerical reasoning in quantized LLMs via chain-of-thought over sensor time-series, and built a DPO-tuned multi-agent pipeline with a Bayesian-signal grader under Dr Tajana Rosing and Dr Xiaofan Yu.",
+  },
+  {
+    heading: "Astera Holdings",
+    subheading: "Quantitative Research Intern",
+    monogram: "A",
+    logo: "/logos/astera.jpeg",
+    start: "Jun 2025",
+    end: "Aug 2025",
+    sortKey: 2025 * 12 + 6,
+    summary:
+      "Built BART/XGBoost ensembles for MLB outcomes and player props with time-split validation and online Bayesian fair-value updates; a Kelly-criterion strategy reached <0.2 Brier.",
+  },
+  {
+    heading: "Multi Commodity Exchange (MCX)",
+    subheading: "Machine Learning Intern",
+    monogram: "MCX",
+    logo: "/logos/MCX.png",
+    start: "Jun 2024",
+    end: "Aug 2024",
+    sortKey: 2024 * 12 + 6,
+    summary:
+      "Kernel-PCA factor models on commodity futures (60% dimensionality reduction), served through a PyTorch inference pipeline on a low-latency C++ (Treelite) backend.",
+  },
+  {
+    heading: "bundl.ai",
+    subheading: "Machine Learning Intern",
+    monogram: "b",
+    logo: "/logos/bundl.png",
+    start: "Jun 2023",
+    end: "Aug 2023",
+    sortKey: 2023 * 12 + 6,
+    summary:
+      "Built a RAG pipeline for a Llama model with hybrid vector/graph retrieval (PyTorch, Neo4j) and cut inference time 40% via distributed fine-tuning and TensorRT.",
+  },
+  {
+    heading: "University of California, San Diego",
+    subheading: "B.S. in Data Science (Machine Learning & AI)",
+    monogram: "UC",
+    logo: "/logos/UCSD.png",
+    start: "2023",
+    end: "Jun 2027",
+    sortKey: 2023 * 12 + 1,
+    summary:
+      "Coursework spanning linear algebra, vector calculus, probability & statistics, signal processing, spectral methods, stochastic processes, data structures & algorithms, and graph theory.",
+  },
+];
+
+// ── Projects: a separate reverse-chron stream (tabular, no logos/subtitles).
+export const projects: TimelineEntry[] = [
+  {
+    heading: "Partition Geometry",
+    start: "May 2026",
+    end: "Present",
+    sortKey: 2026 * 12 + 5,
+    summary:
+      "A framework comparing trees, ReLU networks, and polyhedra on shared labeled grids via alignments; proved a general profile lower bound that gives exact tree complexities.",
+    links: [
+      { label: "GitHub", href: "https://github.com/ShivUCSD1104/partition-geometry" },
+      { label: "write-up", href: "/blog/partition-geometry" },
+    ],
+  },
+  {
+    heading: "Prediction Market Liquidity Provision (Market Making)",
+    start: "Dec 2025",
+    end: "Present",
+    sortKey: 2025 * 12 + 12,
+    summary:
+      "Deployed an end-to-end market-making system for BTC prediction markets with $10k+ volume across 100+ markets. Modeled fill probabilities with survival analysis (random survival forest, Cox PH) using time-split CV. Estimated execution quality (markouts) with random forest (quantile regression), using Treelite for low-latency inference. Optimized quoting via EV maximization over spread/size/timing using a thin-plate spline surface.",
+  },
+  {
+    heading: "IMC Prosperity",
+    start: "Apr 2025",
+    end: "Apr 2025",
+    sortKey: 2025 * 12 + 4,
+    summary:
+      "Top 6% (peak rank 22 globally) in IMC Prosperity 3: ETF arbitrage, delta hedging, and volatility modeling.",
+    links: [
+      { label: "GitHub", href: "https://github.com/ShivUCSD1104/IMC-Prosperity-3" },
+      { label: "write-up", href: "/blog/imc-prosperity" },
+    ],
+  },
+  {
+    heading: "Spectra",
+    start: "Jan 2025",
+    end: "Present",
+    sortKey: 2025 * 12 + 3,
+    summary:
+      "A command-line tool that profiles tensor artifacts (.npy, .npz) for sparsity, entropy, and spectral structure, then routes each to the best compression strategy: quantization, sparse COO storage, or truncated SVD.",
+    links: [
+      { label: "GitHub", href: "https://github.com/ShivUCSD1104/spectra" },
+      { label: "PyPI", href: "https://pypi.org/project/stz/" },
+    ],
+  },
+  {
+    heading: "cuda-toolkit",
+    start: "Jan 2025",
+    end: "Present",
+    sortKey: 2025 * 12 + 2,
+    summary:
+      "A GPU autocorrelation and sum-reduction library with 50 to 100× speedups over CPU.",
+    links: [
+      { label: "GitHub", href: "https://github.com/ShivUCSD1104/cuda-toolkit" },
+      { label: "PyPI", href: "https://pypi.org/project/cuda-kernels/0.1.0/" },
+    ],
+  },
+  {
+    heading: "Jane Street Puzzles",
+    start: "Dec 2024",
+    end: "Apr 2025",
+    sortKey: 2024 * 12 + 12,
+    summary:
+      "Verified solutions to the Dec '24, Feb, Mar, and Apr '25 monthly puzzles.",
+    links: [{ label: "write-up", href: "/blog/js-april-puzzle" }],
+  },
+  {
+    heading: "Pandera",
+    start: "2024",
+    end: "Present",
+    sortKey: 2024 * 12 + 11,
+    summary:
+      "Visualized implied-volatility surfaces (Newton-Raphson), order-flow ravines, and bond yield curves.",
+    links: [{ label: "pandera.net", href: "https://pandera.net" }],
+  },
+];

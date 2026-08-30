@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* KaTeX styles are imported per-component where math renders. */
+
+:root {
+  /* Display shares the Swiss grotesque body face (headings just go heavier). */
+  --font-display: var(--font-sans);
+
+  /* Plain white — austere, technical (mechanize.work restraint) */
+  --paper: #ffffff;
+  --ink: #111111;
+  --muted: #3f3f46;
+  --faint: #9a9a9a;
+  --line: #e6e6e6;
+  --accent: #b45c3a; /* muted terracotta */
+  --accent-soft: #c9764f;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv01";
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+@layer utilities {
+  .hairline {
+    border-color: var(--line);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

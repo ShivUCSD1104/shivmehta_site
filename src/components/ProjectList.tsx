@@ -1,0 +1,70 @@
+import type { TimelineEntry as Entry } from "@/data/timeline";
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  entries: Entry[];
+}
+
+export function ProjectList({ title, subtitle, entries }: Props) {
+  const sorted = [...entries].sort((a, b) => b.sortKey - a.sortKey);
+
+  return (
+    <section className="mx-auto max-w-content px-5 py-6">
+      <div className="mb-2 flex items-baseline justify-between border-b border-line pb-3">
+        <h2 className="font-mono text-[13px] uppercase tracking-[0.16em] text-muted">
+          {title}
+        </h2>
+        {subtitle && (
+          <span className="font-mono text-[12px] text-faint">{subtitle}</span>
+        )}
+      </div>
+
+      <div>
+        {sorted.map((entry) => (
+          <div
+            key={entry.heading}
+            className="grid grid-cols-1 gap-1 border-b border-line py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] sm:gap-8"
+          >
+            {/* Left: name + dates (table-like) */}
+            <div>
+              <h3 className="text-[15.5px] font-semibold leading-snug text-ink">
+                {entry.heading}
+              </h3>
+              <p className="mt-1 font-mono text-[12px] text-faint">
+                {entry.start} – {entry.end}
+              </p>
+            </div>
+
+            {/* Right: description + links */}
+            <div>
+              {entry.summary && (
+                <p className="text-[14px] leading-relaxed text-muted">
+                  {entry.summary}
+                </p>
+              )}
+              {entry.links && entry.links.length > 0 && (
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  {entry.links.map((l) => {
+                    const external = l.href.startsWith("http");
+                    return (
+                      <a
+                        key={l.href}
+                        href={l.href}
+                        target={external ? "_blank" : undefined}
+                        rel={external ? "noreferrer" : undefined}
+                        className="font-mono text-[12px] text-accent transition-opacity hover:opacity-70"
+                      >
+                        {l.label} {external ? "↗" : "→"}
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
