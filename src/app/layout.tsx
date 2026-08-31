@@ -3,8 +3,9 @@ import "./globals.css";
 import { fontVariables } from "./fonts";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { ColorGrid } from "@/components/ColorGrid";
 import { Cursor } from "@/components/Cursor";
+import { GridWarpProvider } from "@/components/GridWarp";
+import { WarpGridBackground } from "@/components/WarpGridBackground";
 import { profile } from "@/data/profile";
 
 export const metadata: Metadata = {
@@ -30,15 +31,14 @@ export default function RootLayout({
   return (
     <html lang="en" className={fontVariables}>
       <body className="min-h-screen font-sans">
-        <Cursor />
-        {/* Faint page-wide colored grid, behind the paper background's content */}
-        <ColorGrid
-          id="page-grid"
-          className="pointer-events-none fixed inset-0 -z-10 h-full w-full opacity-[0.08]"
-        />
-        <Nav />
-        <main>{children}</main>
-        <Footer />
+        <GridWarpProvider>
+          <Cursor />
+          {/* Faint page-wide colored grid, warpable by a 2x2 linear map */}
+          <WarpGridBackground />
+          <Nav />
+          <main>{children}</main>
+          <Footer />
+        </GridWarpProvider>
       </body>
     </html>
   );

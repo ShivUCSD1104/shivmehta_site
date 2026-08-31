@@ -48,9 +48,9 @@ export function Cursor() {
     raf = requestAnimationFrame(animate);
 
     const enter = () => {
-      dot.style.transform = "translate(-50%, -50%) scale(2.5)";
-      ring.style.width = "56px";
-      ring.style.height = "56px";
+      dot.style.transform = "translate(-50%, -50%) scale(1.2)";
+      ring.style.width = "40px";
+      ring.style.height = "40px";
       ring.style.borderColor = "rgba(128,128,128,0.5)";
     };
     const leave = () => {

@@ -13,7 +13,16 @@ const COLORS = [
 const CELL = 20; // px between grid lines
 const TILE = COLORS.length * CELL; // 120 — a 6x6 color tile
 
-export function ColorGrid({ id, className }: { id: string; className?: string }) {
+export function ColorGrid({
+  id,
+  className,
+  transform,
+}: {
+  id: string;
+  className?: string;
+  /** SVG matrix(...) applied to the pattern, e.g. to warp by a linear map. */
+  transform?: string;
+}) {
   return (
     <svg aria-hidden className={className} shapeRendering="crispEdges">
       <defs>
@@ -22,6 +31,7 @@ export function ColorGrid({ id, className }: { id: string; className?: string })
           width={TILE}
           height={TILE}
           patternUnits="userSpaceOnUse"
+          patternTransform={transform}
         >
           {COLORS.map((c, i) => (
             <line
