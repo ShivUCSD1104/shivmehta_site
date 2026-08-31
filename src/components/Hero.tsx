@@ -9,20 +9,27 @@ export function Hero() {
         {profile.wordmark}
       </h1>
       <p className="mt-3 max-w-xl text-balance font-serif text-[16px] leading-relaxed text-muted">
-        {profile.tagline}
+        {profile.tagline}{" "}
+        <span className="whitespace-nowrap">
+          →{" "}
+          <a
+            href="https://www.youtube.com/watch?v=0HqUYpGQIfs"
+            target="_blank"
+            rel="noreferrer"
+            className={`underline decoration-line underline-offset-2 transition-opacity hover:opacity-70 ${linkClass("https://www.youtube.com/watch?v=0HqUYpGQIfs")}`}
+          >
+            Emergent Complexity
+          </a>
+        </span>
       </p>
 
       <p className="mt-2 font-serif text-[15px] text-muted">
-        I study{" "}
         <a
-          href="https://www.youtube.com/watch?v=0HqUYpGQIfs"
-          target="_blank"
-          rel="noreferrer"
-          className={`underline decoration-line underline-offset-2 transition-opacity hover:opacity-70 ${linkClass("https://www.youtube.com/watch?v=0HqUYpGQIfs")}`}
+          href="/blog/generative-structuralism"
+          className={`underline decoration-line underline-offset-2 transition-opacity hover:opacity-70 ${linkClass("/blog/generative-structuralism")}`}
         >
-          emergent complexity
+          what motivates me
         </a>
-        .
       </p>
 
       <p className="mt-2 font-serif text-[14px] text-faint">

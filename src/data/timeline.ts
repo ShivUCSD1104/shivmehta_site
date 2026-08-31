@@ -209,6 +209,9 @@ export const projects: TimelineEntry[] = [
     sortKey: 2024 * 12 + 11,
     summary:
       "Visualized implied-volatility surfaces (Newton-Raphson), order-flow ravines, and bond yield curves.",
-    links: [{ label: "pandera.net", href: "https://pandera.net" }],
+    links: [
+      { label: "GitHub", href: "https://github.com/ShivUCSD1104/pandera-v2" },
+      { label: "pandera.net", href: "https://pandera.net" },
+    ],
   },
 ];
