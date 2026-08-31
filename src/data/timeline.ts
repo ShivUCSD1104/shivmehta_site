@@ -21,6 +21,8 @@ export interface TimelineEntry {
   links?: TimelineLink[];
   /** Optional preview images shown under a project title on the home page. */
   images?: string[];
+  /** Render this entry's preview image(s) smaller. */
+  smallImages?: boolean;
   /** Optional inline KaTeX expression rendered beneath the entry. */
   math?: string;
 }
@@ -109,6 +111,19 @@ export const experience: TimelineEntry[] = [
 // ── Projects: a separate reverse-chron stream (tabular, no logos/subtitles).
 export const projects: TimelineEntry[] = [
   {
+    heading: "RoPE in the Residual Stream",
+    start: "2026",
+    end: "2026",
+    sortKey: 2026 * 12 + 8,
+    summary:
+      "Tracked RoPE's implicit positional manifold through the residual stream of Qwen2.5-3B: a multiscale, Fourier/RoPE-like geometry that is approximately linearly transported (rotated, stretched, and occasionally reorganized) across depth.",
+    images: ["/rope_geom/ropegeom_img1.png"],
+    links: [
+      { label: "GitHub", href: "https://github.com/ShivUCSD1104/RoPE_geometry" },
+      { label: "write-up", href: "/blog/rope-geometry" },
+    ],
+  },
+  {
     heading: "Partition Geometry",
     start: "May 2026",
     end: "Present",
@@ -127,7 +142,7 @@ export const projects: TimelineEntry[] = [
     end: "Present",
     sortKey: 2025 * 12 + 12,
     summary:
-      "Deployed an end-to-end market-making system for BTC prediction markets with $10k+ volume across 100+ markets. Modeled fill probabilities with survival analysis (random survival forest, Cox PH) using time-split CV. Estimated execution quality (markouts) with random forest (quantile regression), using Treelite for low-latency inference. Optimized quoting via EV maximization over spread/size/timing using a thin-plate spline surface.",
+      "Market-making BTC prediction markets: $10k+ volume across 100+ markets. Survival analysis for fills, markout estimation through random forest quantile regression (Treelite for inference), all optimized over a thin plate spline for spread, sizing, and timing.",
     images: ["/project_imgs/book.png"],
     links: [
       { label: "write-up", href: "/blog/tick-size-prediction-markets" },
@@ -141,6 +156,7 @@ export const projects: TimelineEntry[] = [
     summary:
       "Top 6% (peak rank 22 globally) in IMC Prosperity 3: ETF arbitrage, delta hedging, and volatility modeling.",
     images: ["/project_imgs/imc.png"],
+    smallImages: true,
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/IMC-Prosperity-3" },
       { label: "write-up", href: "/blog/imc-prosperity" },
@@ -178,7 +194,13 @@ export const projects: TimelineEntry[] = [
     summary:
       "Verified solutions to the Dec '24, Feb, Mar, and Apr '25 monthly puzzles.",
     images: ["/project_imgs/js_puzzle.png"],
-    links: [{ label: "write-up", href: "/blog/js-april-puzzle" }],
+    smallImages: true,
+    links: [
+      { label: "Dec", href: "/blog/js-december-puzzle" },
+      { label: "Feb", href: "/blog/js-february-puzzle" },
+      { label: "Mar", href: "/blog/js-march-puzzle" },
+      { label: "Apr", href: "/blog/js-april-puzzle" },
+    ],
   },
   {
     heading: "Pandera",
