@@ -1,3 +1,5 @@
+import { spectraLogoMath } from "@/lib/spectraLogo";
+
 export interface TimelineLink {
   label: string;
   href: string;
@@ -169,13 +171,7 @@ export const projects: TimelineEntry[] = [
     sortKey: 2026 * 12 + 1,
     summary:
       "A command-line tool that profiles tensor artifacts (.npy, .npz) for sparsity, entropy, and spectral structure, then routes each to the best compression strategy: quantization, sparse COO storage, or truncated SVD.",
-    math: String.raw`\begin{bmatrix}
-\blacksquare & & & & \\
-& \blacksquare & & & \\
-& & \blacktriangle & & \\
-& & & \bullet & \\
-& & & & \cdot
-\end{bmatrix}`,
+    math: spectraLogoMath,
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/spectra" },
       { label: "PyPI", href: "https://pypi.org/project/stz/" },

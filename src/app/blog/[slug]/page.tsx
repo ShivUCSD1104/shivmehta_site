@@ -12,6 +12,7 @@ import "katex/dist/katex.min.css";
 import { getAllSlugs, getPost, formatDate } from "@/lib/writing";
 import { tagColor } from "@/lib/tagColor";
 import { Prose } from "@/components/Prose";
+import { SpectraLogo } from "@/components/SpectraLogo";
 
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }));
@@ -68,6 +69,7 @@ export default async function WritingPost({
       <Prose>
         <MDXRemote
           source={post.content}
+          components={{ SpectraLogo }}
           options={{
             mdxOptions: {
               remarkPlugins: [remarkGfm, remarkMath],
