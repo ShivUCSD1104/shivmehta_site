@@ -11,7 +11,7 @@ export function SpectraLogo({ className }: Props) {
     <div
       className={
         className ??
-        "text-[13px] text-ink [&_.katex-display>.katex]:text-left [&_.katex-display]:my-0 [&_.katex-display]:text-left"
+        "text-[13px] text-ink [&_.katex-display]:my-0"
       }
       dangerouslySetInnerHTML={{
         __html: katex.renderToString(spectraLogoMath, {

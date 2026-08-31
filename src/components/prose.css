@@ -181,8 +181,4 @@
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.3em 0;
-  text-align: left;
-}
-.prose .katex-display > .katex {
-  text-align: left;
 }

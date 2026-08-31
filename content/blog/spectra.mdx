@@ -5,7 +5,7 @@ summary: "A command-line tool that profiles tensor artifacts (.npy, .npz) for sp
 tags: ["tools", "compression", "ml"]
 ---
 
-<SpectraLogo className="my-4 text-[15px] text-ink [&_.katex-display>.katex]:text-left [&_.katex-display]:my-0 [&_.katex-display]:text-left" />
+<SpectraLogo className="my-4 text-[15px] text-ink [&_.katex-display]:my-0" />
 
 A command-line tool for analyzing, transforming, and compressing tensor artifacts (`.npy`, `.npz`). Spectra profiles every tensor individually — measuring sparsity, entropy, and spectral structure — then routes each one to the optimal compression strategy (quantization, sparse COO storage, or truncated SVD decomposition). Every transform is audited in a per-tensor report and a machine-readable manifest stored alongside the data.
 
