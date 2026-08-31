@@ -122,7 +122,7 @@ export const projects: TimelineEntry[] = [
     ],
   },
   {
-    heading: "Prediction Market Liquidity Provision (Market Making)",
+    heading: "Prediction Market: Market Making",
     start: "Dec 2025",
     end: "Present",
     sortKey: 2025 * 12 + 12,

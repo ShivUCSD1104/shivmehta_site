@@ -1,11 +1,28 @@
 "use client";
 
 import { useGridWarp, type Matrix } from "./GridWarp";
-import { isValidExpr } from "@/lib/expr";
+import { compile, isValidExpr } from "@/lib/expr";
+
+function eigenvalueLabel(m: Matrix): string | null {
+  const a = compile(m.a)(0, 0, 0);
+  const b = compile(m.b)(0, 0, 0);
+  const c = compile(m.c)(0, 0, 0);
+  const d = compile(m.d)(0, 0, 0);
+  if (![a, b, c, d].every(Number.isFinite)) return null;
+  const tr = a + d;
+  const det = a * d - b * c;
+  const disc = (tr / 2) ** 2 - det;
+  if (disc >= 0) {
+    const sq = Math.sqrt(disc);
+    return `λ ${(tr / 2 + sq).toFixed(2)}, ${(tr / 2 - sq).toFixed(2)}`;
+  }
+  return `λ ${(tr / 2).toFixed(2)} ± ${Math.sqrt(-disc).toFixed(2)}i`;
+}
 
 export function MatrixControl() {
   const { matrix, setMatrix, loss, setLoss, mode, setMode, active, setActive } =
     useGridWarp();
+  const eigen = eigenvalueLabel(matrix);
 
   const setCell =
     (k: keyof Matrix) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -91,6 +108,12 @@ export function MatrixControl() {
           >
             {mode === "linear" ? "lin" : "opt"}
           </button>
+
+          {eigen && (
+            <span className="whitespace-nowrap font-mono text-[11px] text-muted">
+              {eigen}
+            </span>
+          )}
         </>
       )}
     </div>

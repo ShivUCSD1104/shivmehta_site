@@ -1,5 +1,6 @@
 import { profile } from "@/data/profile";
 import { linkClass } from "@/lib/linkKind";
+import { Shelf } from "./Shelf";
 
 export function Hero() {
   return (
@@ -22,6 +23,8 @@ export function Hero() {
           {profile.archive.display}
         </a>
       </p>
+
+      <Shelf />
 
       <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
         {profile.links.map((link) => (

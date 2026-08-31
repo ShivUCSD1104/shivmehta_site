@@ -15,6 +15,106 @@ interface Fns {
 const PALETTE = ["#2b8a3e", "#1971c2", "#6741d9", "#f06595", "#ae3ec9", "#f76707"];
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
+function arrowhead(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+  size: number,
+) {
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x - size * Math.cos(angle - 0.42), y - size * Math.sin(angle - 0.42));
+  ctx.lineTo(x - size * Math.cos(angle + 0.42), y - size * Math.sin(angle + 0.42));
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Draw the eigenvectors of A = [[a,b],[c,d]] as invariant axes (real eigenvalues)
+// or a rotation glyph (complex eigenvalues), labeled with the eigenvalues.
+function drawEigen(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  alpha: number,
+) {
+  if (alpha <= 0.01) return;
+  const cx = w / 2;
+  const cy = h / 2;
+  const R = 4;
+  const S = Math.min(w, h) / (2 * R * 1.12);
+  const toScreen = (x: number, y: number): [number, number] => [
+    cx + S * x,
+    cy - S * y,
+  ];
+  const tr = a + d;
+  const det = a * d - b * c;
+  const disc = (tr / 2) ** 2 - det;
+
+  ctx.save();
+  ctx.globalAlpha = alpha * 0.3; // very faint; the values are read out in the nav
+
+  if (disc >= 0) {
+    const sq = Math.sqrt(disc);
+    const lambdas = [tr / 2 + sq, tr / 2 - sq];
+    const colors = ["#1971c2", "#f76707"];
+    lambdas.forEach((lam, idx) => {
+      let vx: number;
+      let vy: number;
+      if (Math.abs(c) > 1e-9) {
+        vx = lam - d;
+        vy = c;
+      } else if (Math.abs(b) > 1e-9) {
+        vx = b;
+        vy = lam - a;
+      } else if (Math.abs(lam - a) <= Math.abs(lam - d)) {
+        vx = 1;
+        vy = 0;
+      } else {
+        vx = 0;
+        vy = 1;
+      }
+      const n = Math.hypot(vx, vy) || 1;
+      vx /= n;
+      vy /= n;
+
+      const Lu = R * 1.5;
+      const [x1, y1] = toScreen(vx * Lu, vy * Lu);
+      const [x2, y2] = toScreen(-vx * Lu, -vy * Lu);
+      ctx.strokeStyle = colors[idx];
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const ar = 2.2;
+      const [ax, ay] = toScreen(vx * ar, vy * ar);
+      const ang = Math.atan2(-vy, vx);
+      ctx.fillStyle = colors[idx];
+      arrowhead(ctx, ax, ay, ang, 9);
+    });
+  } else {
+    // Complex eigenvalues: rotation. Draw a circular arrow.
+    const [ox, oy] = toScreen(0, 0);
+    const rr = S * 1.5;
+    ctx.strokeStyle = "#6741d9";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(ox, oy, rr, -Math.PI * 0.1, Math.PI * 1.25);
+    ctx.stroke();
+    const ex = ox + rr * Math.cos(Math.PI * 1.25);
+    const ey = oy + rr * Math.sin(Math.PI * 1.25);
+    ctx.fillStyle = "#6741d9";
+    arrowhead(ctx, ex, ey, Math.PI * 1.25 + Math.PI / 2, 9);
+  }
+  ctx.restore();
+}
+
 function star(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -240,6 +340,7 @@ export function WarpGridBackground() {
   }, [active]);
 
   const sRef = useRef(0); // transition amount: 0 = grid, 1 = contours
+  const eigenRef = useRef(0); // eigenvector-overlay amount (eased with `active`)
   const gridRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -273,6 +374,10 @@ export function WarpGridBackground() {
       if (Math.abs(target - sRef.current) < 0.0015) sRef.current = target;
       const s = sRef.current;
 
+      const eigenTarget = activeRef.current ? 1 : 0;
+      eigenRef.current += (eigenTarget - eigenRef.current) * 0.12;
+      const eigenAmt = eigenRef.current * (1 - s);
+
       const f = fnsRef.current;
       const a = f.a(0, 0, theta);
       const b = f.b(0, 0, theta);
@@ -288,8 +393,6 @@ export function WarpGridBackground() {
 
       const base = activeRef.current ? 0.15 : 0.1;
       if (gridRef.current) gridRef.current.style.opacity = String(base * (1 - s));
-      if (canvasRef.current)
-        canvasRef.current.style.opacity = String(0.6 * s);
 
       if (ctx) {
         if (s > 0.002 && ok) {
@@ -300,6 +403,7 @@ export function WarpGridBackground() {
         } else {
           ctx.clearRect(0, 0, w, h);
         }
+        if (eigenAmt > 0.01 && ok) drawEigen(ctx, w, h, a, b, c, d, eigenAmt);
       }
       raf = requestAnimationFrame(loop);
     };
@@ -325,7 +429,7 @@ export function WarpGridBackground() {
         ref={canvasRef}
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10 h-full w-full"
-        style={{ opacity: 0 }}
+        style={{ opacity: 0.62 }}
       />
     </>
   );
