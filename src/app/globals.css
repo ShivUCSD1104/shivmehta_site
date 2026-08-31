@@ -60,6 +60,67 @@ body {
   font-feature-settings: "ss01", "cv01";
 }
 
+/* Custom cursor (after bundl.ai): dot + trailing ring. Fine pointers only. */
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none;
+  }
+}
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+/* Center marker: a thin crosshair */
+.cursor-dot {
+  width: 14px;
+  height: 14px;
+  z-index: 9999;
+  transition:
+    transform 0.15s ease,
+    opacity 0.2s ease;
+}
+.cursor-dot::before,
+.cursor-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--ink);
+  transform: translate(-50%, -50%);
+}
+.cursor-dot::before {
+  width: 14px;
+  height: 1px;
+}
+.cursor-dot::after {
+  width: 1px;
+  height: 14px;
+}
+.cursor-ring {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(17, 17, 17, 0.25);
+  border-radius: 50%;
+  z-index: 9998;
+  transition:
+    width 0.3s ease,
+    height 0.3s ease,
+    border-color 0.3s ease,
+    opacity 0.2s ease;
+}
+@media (pointer: coarse) {
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
+  }
+}
+
 ::selection {
   background: var(--accent);
   color: var(--paper);

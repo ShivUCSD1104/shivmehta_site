@@ -4,6 +4,7 @@ import { fontVariables } from "./fonts";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ColorGrid } from "@/components/ColorGrid";
+import { Cursor } from "@/components/Cursor";
 import { profile } from "@/data/profile";
 
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={fontVariables}>
       <body className="min-h-screen font-sans">
+        <Cursor />
         {/* Faint page-wide colored grid, behind the paper background's content */}
         <ColorGrid
           id="page-grid"
