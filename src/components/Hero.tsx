@@ -12,6 +12,19 @@ export function Hero() {
         {profile.tagline}
       </p>
 
+      <p className="mt-2 font-serif text-[15px] text-muted">
+        I study{" "}
+        <a
+          href="https://www.youtube.com/watch?v=0HqUYpGQIfs"
+          target="_blank"
+          rel="noreferrer"
+          className={`underline decoration-line underline-offset-2 transition-opacity hover:opacity-70 ${linkClass("https://www.youtube.com/watch?v=0HqUYpGQIfs")}`}
+        >
+          emergent complexity
+        </a>
+        .
+      </p>
+
       <p className="mt-2 font-serif text-[14px] text-faint">
         {profile.archive.note}{" "}
         <a
