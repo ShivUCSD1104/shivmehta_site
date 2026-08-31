@@ -6,7 +6,7 @@ import { reading, categoryColor } from "@/data/reading";
 export function Shelf() {
   return (
     <details className="group mt-8">
-      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-faint transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-sm bg-[color:var(--highlight)] px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink transition-opacity hover:opacity-80 [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden
           className="text-[8px] transition-transform duration-200 group-open:rotate-90"

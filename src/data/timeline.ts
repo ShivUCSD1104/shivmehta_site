@@ -164,14 +164,22 @@ export const projects: TimelineEntry[] = [
   },
   {
     heading: "Spectra",
-    start: "Jan 2025",
+    start: "Jan 2026",
     end: "Present",
-    sortKey: 2025 * 12 + 3,
+    sortKey: 2026 * 12 + 1,
     summary:
       "A command-line tool that profiles tensor artifacts (.npy, .npz) for sparsity, entropy, and spectral structure, then routes each to the best compression strategy: quantization, sparse COO storage, or truncated SVD.",
+    math: String.raw`\begin{bmatrix}
+\blacksquare & & & & \\
+& \blacksquare & & & \\
+& & \blacktriangle & & \\
+& & & \bullet & \\
+& & & & \cdot
+\end{bmatrix}`,
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/spectra" },
       { label: "PyPI", href: "https://pypi.org/project/stz/" },
+      { label: "write-up", href: "/blog/spectra" },
     ],
   },
   {

@@ -14,15 +14,15 @@ export const metadata: Metadata = {
     default: `${profile.name} · Data Science, ML & Quantitative Research`,
     template: `%s · ${profile.name}`,
   },
-  description: profile.tagline,
+  description: profile.focus,
   openGraph: {
     title: profile.name,
-    description: profile.tagline,
+    description: profile.focus,
     url: "https://shivmehta.com",
     siteName: profile.name,
     type: "website",
   },
-  twitter: { card: "summary", title: profile.name, description: profile.tagline },
+  twitter: { card: "summary", title: profile.name, description: profile.focus },
 };
 
 export default function RootLayout({

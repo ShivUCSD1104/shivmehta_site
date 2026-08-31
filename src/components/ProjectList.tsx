@@ -1,5 +1,7 @@
 import type { TimelineEntry as Entry } from "@/data/timeline";
 import { linkClass } from "@/lib/linkKind";
+import katex from "katex";
+import "katex/dist/katex.min.css";
 
 interface Props {
   title: string;
@@ -55,6 +57,17 @@ export function ProjectList({ title, subtitle, entries }: Props) {
                     />
                   ))}
                 </div>
+              )}
+              {entry.math && (
+                <div
+                  className="mt-2.5 max-h-28 overflow-hidden text-[13px] text-ink [&_.katex-display>.katex]:text-left [&_.katex-display]:my-0 [&_.katex-display]:text-left"
+                  dangerouslySetInnerHTML={{
+                    __html: katex.renderToString(entry.math, {
+                      throwOnError: false,
+                      displayMode: true,
+                    }),
+                  }}
+                />
               )}
             </div>
 

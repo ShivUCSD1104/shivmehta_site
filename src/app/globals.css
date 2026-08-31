@@ -19,6 +19,7 @@
   --line: #e6e6e6;
   --accent: #b45c3a; /* muted terracotta */
   --accent-soft: #c9764f;
+  --highlight: #fff59d; /* highlighter yellow */
 
   /* Per-type link colors (Jane Street-esque), readable on white */
   --link-github: #2b8a3e; /* green   */

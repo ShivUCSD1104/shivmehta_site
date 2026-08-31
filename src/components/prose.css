@@ -118,7 +118,7 @@
   max-width: 100%;
   height: auto;
   display: block;
-  margin: 1.6em auto 0.4em;
+  margin: 1.6em 0 0.4em;
   border: 1px solid var(--line);
   border-radius: 8px;
 }
@@ -181,4 +181,8 @@
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.3em 0;
+  text-align: left;
+}
+.prose .katex-display > .katex {
+  text-align: left;
 }

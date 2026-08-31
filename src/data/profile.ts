@@ -7,8 +7,7 @@ export interface ProfileLink {
 export const profile = {
   name: "Shiv Mehta",
   wordmark: "Shiv Mehta",
-  tagline:
-    "Data Science @ UCSD  |  Optimization, Geometry, Inference, and Interpretability",
+  focus: "Optimization, Geometry, Inference, and Interpretability",
   archive: {
     note: "Pre-undergrad work and writing lives here:",
     href: "https://archive.shivmehta.com",

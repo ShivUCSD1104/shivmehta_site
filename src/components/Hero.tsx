@@ -9,7 +9,7 @@ export function Hero() {
         {profile.wordmark}
       </h1>
       <p className="mt-3 max-w-xl text-balance font-serif text-[16px] leading-relaxed text-muted">
-        {profile.tagline}{" "}
+        {profile.focus}{" "}
         <span className="whitespace-nowrap">
           →{" "}
           <a
@@ -28,7 +28,7 @@ export function Hero() {
           href="/blog/generative-structuralism"
           className={`underline decoration-line underline-offset-2 transition-opacity hover:opacity-70 ${linkClass("/blog/generative-structuralism")}`}
         >
-          what motivates me
+          Philosophy of Study
         </a>
       </p>
 
