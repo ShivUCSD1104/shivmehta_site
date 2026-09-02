@@ -144,7 +144,7 @@ export const projects: TimelineEntry[] = [
     end: "Mar 2026",
     sortKey: 2026 * 12 + 3,
     summary:
-      "Motor cortex population geometry in a macaque maze-reaching task: early vs. late latent trajectories show tiny per-condition shifts but preserved global manifold shape.",
+      "Motor cortex population geometry in a macaque maze-reaching task: early vs. late latent trajectories show tiny per-condition shifts but preserved global manifold shape. Compared session thirds with participation ratio, Frobenius shift, Procrustes distance, and RSA on 182 neurons across 2,295 trials.",
     images: ["/project_imgs/neural_manifolds.png"],
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/neural_trajectories" },
@@ -183,7 +183,7 @@ export const projects: TimelineEntry[] = [
     end: "Present",
     sortKey: 2026 * 12 + 1,
     summary:
-      "A command-line tool that profiles tensor artifacts (.npy, .npz) for sparsity, entropy, and spectral structure, then routes each to the best compression strategy: quantization, sparse COO storage, or truncated SVD.",
+      "A command-line tool that profiles tensor artifacts (.npy, .npz) for sparsity, entropy, and spectral structure, then routes each to the best compression strategy: quantization, sparse COO storage, or truncated SVD. BERT-base & GPT-2 benchmarks: ~2.18× lossless fp16.",
     math: spectraLogoMath,
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/spectra" },
