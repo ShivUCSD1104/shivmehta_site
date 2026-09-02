@@ -114,8 +114,8 @@ export const experience: TimelineEntry[] = [
 export const projects: TimelineEntry[] = [
   {
     heading: "RoPE in the Residual Stream",
-    start: "2026",
-    end: "2026",
+    start: "Aug 30 2026",
+    end: "Aug 30 2026",
     sortKey: 2026 * 12 + 8,
     summary:
       "Tracked RoPE's implicit positional manifold through the residual stream of Qwen2.5-3B: a multiscale, Fourier/RoPE-like geometry that is approximately linearly transported (rotated, stretched, and occasionally reorganized) across depth.",
@@ -136,6 +136,19 @@ export const projects: TimelineEntry[] = [
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/partition-geometry" },
       { label: "write-up", href: "/blog/partition-geometry" },
+    ],
+  },
+  {
+    heading: "Neural Manifolds & Learning",
+    start: "Mar 2026",
+    end: "Mar 2026",
+    sortKey: 2026 * 12 + 3,
+    summary:
+      "Motor cortex population geometry in a macaque maze-reaching task: early vs. late latent trajectories show tiny per-condition shifts but preserved global manifold shape.",
+    images: ["/project_imgs/neural_manifolds.png"],
+    links: [
+      { label: "GitHub", href: "https://github.com/ShivUCSD1104/neural_trajectories" },
+      { label: "write-up", href: "/blog/neural-population-geometry" },
     ],
   },
   {
