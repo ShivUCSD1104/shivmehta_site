@@ -114,8 +114,8 @@ export const experience: TimelineEntry[] = [
 export const projects: TimelineEntry[] = [
   {
     heading: "RoPE in the Residual Stream",
-    start: "Aug 30 2026",
-    end: "Aug 30 2026",
+    start: "Aug 2026",
+    end: "Aug 2026",
     sortKey: 2026 * 12 + 8,
     summary:
       "Tracked RoPE's implicit positional manifold through the residual stream of Qwen2.5-3B: a multiscale, Fourier/RoPE-like geometry that is approximately linearly transported (rotated, stretched, and occasionally reorganized) across depth.",
