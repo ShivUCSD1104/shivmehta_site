@@ -113,6 +113,22 @@ export const experience: TimelineEntry[] = [
 // ── Projects: a separate reverse-chron stream (tabular, no logos/subtitles).
 export const projects: TimelineEntry[] = [
   {
+    heading: "False-Belief Representation & Causality",
+    start: "Sep 2026",
+    end: "Sep 2026",
+    sortKey: 2026 * 12 + 9,
+    summary:
+      "Layerwise geometry of factual resistance in Qwen2.5-3B-Instruct: a shared false-belief representation emerges before becoming causally aligned with factual resistance. 94.7% of held-out conflicts move toward truth at +10 steering on the layer-26 direction.",
+    images: ["/false_belief_geometry/formation-causal-direction.png"],
+    links: [
+      { label: "GitHub", href: "https://github.com/ShivUCSD1104/sycophancy_alignment" },
+      {
+        label: "write-up",
+        href: "/blog/when-does-a-false-belief-representation-become-causal",
+      },
+    ],
+  },
+  {
     heading: "RoPE in the Residual Stream",
     start: "Aug 2026",
     end: "Aug 2026",
@@ -221,8 +237,8 @@ export const projects: TimelineEntry[] = [
   },
   {
     heading: "Pandera",
-    start: "2024",
-    end: "Present",
+    start: "Oct 2024",
+    end: "Nov 2024",
     sortKey: 2024 * 12 + 11,
     summary:
       "Visualized implied-volatility surfaces (Newton-Raphson), order-flow ravines, and bond yield curves.",
