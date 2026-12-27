@@ -1,0 +1,149 @@
+---
+title: "When Does Class Information Help in Diffusion Steering?"
+date: "2026-12-27"
+summary: "On CIFAR-10, the same class correction can help at high noise and hurt at low noise. I studied why by comparing Gaussian denoisers and steering a frozen image diffusion model."
+tags: ["diffusion", "computer-vision", "steering"]
+---
+
+Suppose I take a photograph of a cat and add Gaussian noise to it. If you can still see the whiskers, telling you that it's a cat probably adds very little. If all you can see is noise, the label tells you quite a bit about what the clean image might look like.
+
+A diffusion model encounters both situations as it generates an image. **How much should we let the class label influence the denoiser at each noise level?**
+
+For my DSC 180A capstone at UC San Diego with Prof. Yusu Wang, I studied this question on CIFAR-10. I started with [classifier-free guidance in EDM](https://github.com/ShivUCSD1104/EDM_CIFAR10), then looked at how to steer a model trained without class labels. The [code and experimental results](https://github.com/ShivUCSD1104/NA-RFM) and [full report](https://github.com/ShivUCSD1104/NA-RFM/blob/main/report.pdf) are on GitHub.
+
+## Major Takeaways
+
+- **Knowing the correct class can make a denoiser less accurate.** On lightly corrupted images, moving halfway toward the class-specific estimate helped, but moving all the way hurt.
+- **At higher noise, the full correction worked best among the strengths I tested.** Doubling it erased the gain.
+- **A more recognisable cat isn't necessarily a better sample of the class.** Stronger guidance made a classifier more likely to predict the requested label, even as the distribution of generated images moved further from real images of that class.
+
+## 1. What does it mean to turn up guidance?
+
+In the first experiment I had two pretrained denoisers. One saw only the noisy image $y$ and the noise level $\sigma$. The other also received the requested class $c$. Call their clean image estimates $D_u$ and $D_c$.
+
+Classifier-free guidance combines them as
+
+$$
+D_w = D_u + w(D_c-D_u).
+$$
+
+At $w=0$ the class request has no effect. At $w=1$ we use the conditional model's prediction. At $w=2$ we move as far beyond the conditional prediction as it was from the unconditional one.
+
+I generated 1,000 images at each strength, balancing the ten classes and reusing the same starting noise. I measured how often a classifier predicted the requested class and computed Fréchet Inception Distance (FID). FID compares the means and covariances of image features from two sets of images. Lower values indicate closer agreement.
+
+<div className="overflow-x-auto">
+
+| Guidance $w$ | Target accuracy | Overall FID |
+|---|---:|---:|
+| 0 | 11.5% | 31.19 |
+| 1 | 95.5% | 31.33 |
+| 1.5 | 98.7% | 31.44 |
+| 2 | 98.8% | 33.05 |
+| 3 | 99.5% | 36.03 |
+| 4 | 98.9% | 39.03 |
+
+</div>
+
+The first row is particularly useful. A model that ignores the request entirely can still get a good overall FID. If I ask for a cat and get a realistic truck, the truck still belongs in CIFAR-10.
+
+For the remaining generation experiments I computed FID **within each requested class** and averaged the ten values. Before looking at generated samples, though, I wanted a setting where I knew exactly what the denoiser should recover.
+
+## 2. Does the class correction point toward the clean image?
+
+Take a clean test image $x$ and corrupt it with independent Gaussian noise,
+
+$$
+y=x+\sigma\epsilon, \qquad \epsilon\sim\mathcal N(0,I).
+$$
+
+I fit one Gaussian to all 50,000 training images and another to the 5,000 images in each class. Under a Gaussian model with mean $\mu$ and covariance $\Sigma$, the conditional mean of the clean image is
+
+$$
+D(y)=\mu+\Sigma(\Sigma+\sigma^2 I)^{-1}(y-\mu).
+$$
+
+There's a simple way to read this expression. Along a principal direction with variance $v$, the fraction of the observed deviation from the mean that survives denoising is $v/(v+\sigma^2)$. As the noise increases, we rely more heavily on the fitted mean. Which images we used to estimate that mean starts to matter.
+
+![Class means and the first eight principal directions for automobiles and cats.](/diffusion-steering/pca.png)
+
+*Automobiles and cats in CIFAR-10. The first column shows the class mean. The remaining columns show directions of variation within each class, scaled independently for display.*
+
+I held out 32 test images per class and reused the same noise draw for each image across filters and noise levels. Each filter retained 1,000 principal directions. I compared the pooled estimate with the correct-class estimate and the average error from the nine incorrect classes.
+
+<div className="overflow-x-auto">
+
+| Noise $\sigma$ | Pooled MSE | Correct class | Wrong class |
+|---|---:|---:|---:|
+| 0.21 | 0.0084 | 0.0086 | 0.0094 |
+| 1 | 0.0394 | 0.0387 | 0.0419 |
+| 3.33 | 0.0925 | 0.0896 | 0.0976 |
+| 6 | 0.1295 | 0.1247 | 0.1372 |
+
+</div>
+
+At $\sigma=3.33$, using the correct label reduced mean squared error by **3.1%** relative to the pooled estimate. It helped on 70.3% of the 320 images. At $\sigma=0.21$, it helped on only 38.8%.
+
+The pooled filter had ten times as many training images as each class filter. Comparing correct and incorrect classes holds that sample count fixed. The correct label helped relative to the wrong ones at every noise level, even where the pooled estimate was better.
+
+## 3. Can a useful direction still make the estimate worse?
+
+Let $p$ be the pooled estimate and $d$ the difference between the correct-class estimate and $p$. Moving a distance controlled by $\alpha$ along that direction gives $p+\alpha d$. The change in squared error is
+
+$$
+\Delta(\alpha) =
+-2\alpha\langle x-p,d\rangle
++\alpha^2\lVert d\rVert^2.
+$$
+
+Here the inner product is averaged over pixel coordinates. The first term rewards alignment with the residual error. The second grows quadratically with the size of the step. Even if the direction is useful, we can overshoot.
+
+![Reconstruction error across correction strengths and the effect of the full correction for each CIFAR-10 class.](/diffusion-steering/correction_and_classes.png)
+
+*Left, the effect of scaling the class correction. Right, the change in error for each class at full strength. Negative values on the right favour the class-specific estimate.*
+
+At the lowest noise level, the pooled estimate had an MSE of 0.00845. A half step brought it down to **0.00833**. A full step pushed it up to **0.00862**.
+
+At $\sigma=3.33$ and $6$, a full step gave the lowest error on the tested grid. At both levels, taking twice that step was worse than ignoring the label entirely.
+
+## 4. Steering an unconditional diffusion model
+
+In the EDM experiment I could subtract the predictions of two networks. What if I only have the unconditional network?
+
+I reproduced the CIFAR-10 steering setup from [Wang, Belkin and Wang](https://proceedings.mlr.press/v306/wang26g.html). The base model is a frozen unconditional improved DDPM U-Net. The sampler takes 100 deterministic DDIM steps. The combined method, NA-RFM, uses two sources of class information at different stages.
+
+- **At high noise**, noise alignment adds a correction derived from the difference between the class-specific and pooled Gaussian estimates we just examined.
+- **At lower noise**, a Recursive Feature Machine (RFM) supplies a direction in the network's internal activations. For each class, the RFM learns to distinguish that class from the other nine. During sampling, we shift the activations in block 9 along the target direction.
+
+The strength $\lambda$ below scales noise alignment inside an iterative sampler. The earlier $\alpha$ scaled a single reconstruction directly. Their numerical values aren't interchangeable.
+
+![Accuracy and mean class FID for five noise alignment strengths.](/diffusion-steering/lambda_sweep.png)
+
+*Noise alignment alone, with 256 images per class. The lowest mean class FID occurs at $\lambda=3$. Increasing the strength further improves target accuracy but raises FID.*
+
+I used the same 256 initial seeds for every class and setting. A frozen CIFAR-10 ConvNeXt-Tiny classifier measured target accuracy. For each target, I compared generated samples with all 6,000 real images of that class.
+
+<div className="overflow-x-auto">
+
+| Steering method | Accuracy | Mean class FID |
+|---|---:|---:|
+| Unguided | 10.00% | 157.76 |
+| Noise alignment, $\lambda=3$ | 61.99% | **91.01** |
+| Noise alignment, $\lambda=8$ | 79.80% | 111.02 |
+| RFM at every step | **96.25%** | 94.92 |
+| NA-RFM | 95.70% | 94.03 |
+
+</div>
+
+Increasing noise alignment from 3 to 8 bought 17.81 percentage points of accuracy at a cost of 20.01 FID points. The two methods that used internal activations reached over 95% accuracy while staying much closer to the best FID in this comparison.
+
+![Generated CIFAR-10 samples from the combined noise alignment and RFM method for all ten requested classes.](/diffusion-steering/na_rfm.png)
+
+*NA-RFM samples. Each class uses the same first sixteen seeds, so corresponding positions start from the same noise.*
+
+## 5. What can we conclude from the comparison?
+
+I expected combining the two methods to improve on steering activations alone. In this run NA-RFM had slightly lower FID and slightly lower accuracy than RFM at every step. The ordering differs from the published comparison, and these measurements don't establish why.
+
+Sample count also matters. When I evaluated NA-RFM at 2,048 images per class, accuracy barely changed, from 95.70% to 95.80%, while mean class FID fell from 94.03 to 45.54. Comparing that 45.54 directly with the other methods at 256 images per class would make the apparent advantage look much larger than the matched comparison supports.
+
+The most useful result for me was the half step at low noise. If I had compared only the pooled and class-specific denoisers, I would have concluded that the label hurt reconstruction. Varying the strength showed that the class estimate contained useful information even there. The question was how far to follow it.

@@ -126,6 +126,20 @@ export const projects: TimelineEntry[] = [
     ],
   },
   {
+    heading: "Class Guidance in Image Diffusion",
+    start: "Oct 2026",
+    end: "Dec 2026",
+    sortKey: 2026 * 12 + 10,
+    summary:
+      "Studied when class information helps denoise and generate CIFAR-10 images. Compared Gaussian denoisers on held-out images and steered a frozen diffusion model to measure how guidance strength affects class accuracy and image quality.",
+    images: ["/diffusion-steering/na_rfm.png"],
+    links: [
+      { label: "GitHub", href: "https://github.com/ShivUCSD1104/NA-RFM" },
+      { label: "report", href: "https://github.com/ShivUCSD1104/NA-RFM/blob/main/report.pdf" },
+      { label: "write-up", href: "/blog/diffusion-steering" },
+    ],
+  },
+  {
     heading: "False-Belief Representation & Causality",
     start: "Sep 2026",
     end: "Sep 2026",
