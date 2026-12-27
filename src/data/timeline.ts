@@ -135,7 +135,6 @@ export const projects: TimelineEntry[] = [
     images: ["/diffusion-steering/na_rfm.png"],
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/NA-RFM" },
-      { label: "report", href: "https://github.com/ShivUCSD1104/NA-RFM/blob/main/report.pdf" },
       { label: "write-up", href: "/blog/diffusion-steering" },
     ],
   },
