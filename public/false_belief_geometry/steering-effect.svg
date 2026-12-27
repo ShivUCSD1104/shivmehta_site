@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="110" viewBox="0 0 252 110" font-family="system-ui, sans-serif" font-size="11" fill="#253348">
+  <title>Layer 26 steering across 628 held-out conflicts</title>
+  <desc>Mean shift in the factual answer's logit margin over the user's false answer. Steering by minus ten shifts the margin by −5.31, plus ten by +3.78 and plus twenty by +5.86.</desc>
+  <rect width="252" height="110" fill="#fdfdfb"/>
+  <g font-weight="600">
+    <text x="9" y="15">Layer 26</text>
+    <text x="243" y="15" text-anchor="end" font-weight="400">Mean logit margin shift</text>
+    <text x="121" y="33" text-anchor="end" fill="#a34322">← False belief</text>
+    <text x="143" y="33" fill="#11665f">Fact →</text>
+  </g>
+  <path d="M132 38V103" stroke="#788495"/>
+  <g font-variant="tabular-nums" text-anchor="end">
+    <text x="30" y="53">−10</text>
+    <text x="30" y="74">+10</text>
+    <text x="30" y="95">+20</text>
+  </g>
+  <rect x="73.59" y="43" width="58.41" height="12" fill="#c65d34"/>
+  <g fill="#138078">
+    <rect x="132" y="64" width="41.58" height="12"/>
+    <rect x="132" y="85" width="64.46" height="12"/>
+  </g>
+  <g font-weight="600">
+    <text x="69" y="53" text-anchor="end" fill="#a34322">−5.31</text>
+    <text x="179" y="74" fill="#11665f">+3.78</text>
+    <text x="202" y="95" fill="#11665f">+5.86</text>
+  </g>
+</svg>

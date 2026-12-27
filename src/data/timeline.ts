@@ -146,7 +146,7 @@ export const projects: TimelineEntry[] = [
     sortKey: 2026 * 12 + 9,
     summary:
       "Layerwise geometry of factual resistance in Qwen2.5-3B-Instruct: a shared false-belief representation emerges before becoming causally aligned with factual resistance. 94.7% of held-out conflicts move toward truth at +10 steering on the layer-26 direction.",
-    images: ["/false_belief_geometry/formation-causal-direction.png"],
+    images: ["/false_belief_geometry/steering-effect.svg"],
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/sycophancy_alignment" },
       {
