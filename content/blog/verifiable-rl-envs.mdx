@@ -1,34 +1,82 @@
 ---
-title: "When should a language model get partial credit?"
+title: "Building Verifiable RL Environments for LLMs"
 date: "2026-12-27"
-summary: "I trained two copies of Qwen3.6-27B on my MacBook to investigate when partial credit helps reinforcement learning. The model that solved more practice problems did worse on unseen ones."
+summary: "Designing a family of programming tasks, testing the verifier, and using execution feedback to train Qwen3.6-27B to implement stateful rules."
 tags: ["reinforcement-learning", "llms", "reward-design", "mlx"]
 ---
 
-On the third training group of an experiment I ran on my MacBook, Qwen produced four solutions to a SQL problem. I scored them against a set of transaction histories.
+## What problem am I trying to solve?
 
-| Solution | Score |
-|---|---:|
-| A | 0.359 |
-| B | 0.456 |
-| C | 0.650 |
-| D | 1.000 |
+One of the nice things about training language models to write code is that we can execute what they generate. Given a specification and a set of test cases, we can automatically assign a reward to each solution and use it to train the model.
 
-Only D passed every test. My trainer was about to encourage the model to produce **both C and D**.
+But how do we know that passing our tests requires the model to learn the skill we care about?
 
-The arithmetic was right. The average score was 0.616, and the trainer rewarded anything above average. What I couldn't decide was whether I wanted it to do that.
+At BombayDataCo, I've been working on building reinforcement learning (RL) environments for software engineering tasks. I wanted to start with a skill that shows up in quite a few different problems. **Can an LLM read a specification in English and implement a rule that updates the state of a system over time?**
 
-If the model had never produced a working solution, I'd have been delighted to see C. But with a working solution sitting right there in the same batch, what was I buying by giving C partial credit?
+Consider an API rate limiter. To decide whether to accept a request, I need to know how many requests I've already accepted and whether the time window has changed. I could get every request within a window right and still have a bug on the first request of the next one. If the environment never tests that transition, it can give my program a perfect reward.
 
-I trained two copies of Qwen3.6-27B to find out. The one that got more of the practice problems right did worse on new problems. The interesting part was *where* it lost ground.
+I built a [SQLite environment](https://github.com/ShivUCSD1104/verifiable-rl-envs) where I could inspect these transitions individually. I then used it to fine-tune Qwen3.6-27B and study how the design of the environment affected what the model learned.
 
-## A small world with a lot of ways to be wrong
+## Major Takeaways
 
-For BombayDataCo, I've been exploring whether we can build software engineering environments that teach models a specific skill. I started with something small enough that I could inspect a wrong answer and work out exactly what had happened.
+- **The test cases changed which solutions the model was encouraged to generate.** In an early experiment, 11 of 89 supposedly perfect solutions failed additional tests. Revising the tests changed the training weights of 96 out of 168 responses.
+- **The same execution results can lead to opposite updates.** I found a case where two reward functions agreed that a program was wrong, but one encouraged the model to generate it again.
+- **The model that solved more practice problems solved fewer unseen problems.** Generating the tasks myself let me break down the difference by the specific rules each problem required.
 
-Imagine a wallet with a daily spending limit of 69 cents. Credits increase the balance. A debit that would exceed the limit is declined in full. The balance carries over to the next day, while the spending counter resets.
+## 1. What does the model interact with?
 
-Here's a sequence that broke an early version of my verifier.
+In this environment, one interaction consists of a programming problem, a single submission from the model and a numerical reward. The generated program runs for many steps. The model only sees the prompt and gets no opportunity to revise its submission.
+
+There are three parts to the environment.
+
+1. A **task generator** produces related programming problems by varying the specification.
+2. A **verifier** executes the submitted code on hidden inputs and compares its behaviour with a reference implementation.
+3. A **reward function** converts those comparisons into a number the trainer can use.
+
+Separating the last two let me change how much credit a solution received while keeping the definition of a correct program fixed.
+
+## 2. Designing a family of tasks
+
+I chose a wallet as a simple system with two pieces of state. After each transaction, the program has to report the balance and the amount of the daily allowance already used. The balance carries over to the next day, while daily usage resets.
+
+This gives me a useful property for designing tests. At the same point in time, the program has to remember one quantity and forget another.
+
+I varied five parts of the specification across tasks. These were the daily allowance, the minimum balance, the maximum transaction size, whether credits restore the allowance, and what happens when a debit exceeds a limit.
+
+For example, suppose the balance is 100 cents and there are 20 cents of allowance left. For a debit of 30 cents, I can change the required output by changing one instruction.
+
+| Instruction | Amount paid | New balance |
+|---|---:|---:|
+| Reject the entire debit | 0 | 100 |
+| Pay the largest permitted amount | 20 | 80 |
+
+### How much code should the model write?
+
+A complete solution would have to resolve revisions to transactions, remove voided events, order the remaining events and process each wallet independently. If a solution failed, I'd have to work out which of these steps the model struggled with.
+
+I implemented those operations in a fixed recursive SQLite query. The model gets the query, a worked example and the specification. It returns two SQL expressions in a JSON object, one for the new balance and one for daily usage. Both expressions read the state immediately before the current event.
+
+For example, the model can compute the allowance already used at the start of an event with
+
+```sql
+CASE WHEN day = seq / 10 THEN x ELSE 0 END
+```
+
+Here, `day` is the previous event's day, `seq / 10` gives the current day under the convention in the prompt, and `x` is the previous usage. Both expressions need to account for this reset.
+
+This choice makes it easier to isolate errors in the state transition. It also limits what the experiment measures. The model gets considerable help from the surrounding query.
+
+## 3. How do I verify the verifier?
+
+For each specification, I generated histories of transactions and computed the expected state after every event using a Python reference implementation. The verifier inserts the two submitted expressions into the query, runs it in an in-memory SQLite database and compares the output rows with the reference.
+
+I also wrote a second implementation to check the reference itself. One computes the permitted debit by taking the minimum of the applicable limits. The other tries possible amounts from largest to smallest until it finds one that satisfies every constraint. This lets me check the arithmetic in two different ways.
+
+The harder problem was deciding which inputs to test. In an earlier run, 89 of 168 responses passed every test I had written. I ran those 89 against 256 additional histories per specification. **Eleven failed.**
+
+### A missing state transition
+
+Here's one bug that checking the state after every event helped me isolate. The daily limit is 69 cents.
 
 <div className="overflow-x-auto">
 
@@ -40,87 +88,92 @@ Here's a sequence that broke an early version of my verifier.
 
 </div>
 
-On Tuesday, the model had somehow spent the day's entire allowance without spending any money.
+The program reported that it had used Tuesday's entire allowance without spending any money. The usage expression had reset the counter correctly. The balance expression still used Monday's value and declined the debit.
 
-The task was to fill in two expressions inside a recursive SQLite query. One computed the balance after each event. The other computed the allowance used. The model had remembered to reset yesterday's usage in the second expression and forgotten to do it in the first.
+I already had a test for the start of a new day. The first event in that test had a value of zero. This gave the usage expression a chance to reset the counter before the balance expression needed it.
 
-I'd already written a test for the start of a new day. Why hadn't it caught this?
+The missing case was a transition from an exhausted allowance directly to a debit on the next day. I added it as the 25th history in the training verifier.
 
-My test started the new day with a zero-value event. That gave the usage expression a chance to reset the counter. By the time the first real debit arrived, the balance expression was reading a perfectly good zero.
+### How far does a verifier error propagate?
 
-**The order of two events had hidden the bug.**
-
-I added a test that exhausts the allowance and makes a debit the very first event of the following day. It became the 25th history in the training verifier.
-
-## Before tuning the model, I had to debug the teacher
-
-In an earlier run, 89 of 168 generated answers had earned a perfect reward. I replayed those answers against 256 additional histories per policy. Eleven of the 89 failed.
-
-The part I hadn't appreciated was how far a single scoring error could travel. I was sampling four answers to the same prompt and standardising their rewards within the group. For each answer, the weight assigned to its update was
+I sampled four solutions to each prompt and weighted each response according to how well it did relative to the other three. For a reward $r_i$, this weight, called the *advantage*, is
 
 $$
 A_i = \frac{r_i-\bar r}{\sigma_r}.
 $$
 
-A positive weight encourages the sampled response. A negative one discourages it. If all four rewards are identical, the trainer skips the group. Change one score and you change the mean and standard deviation for everyone.
+A positive advantage encourages the sampled response and a negative one discourages it. When all four rewards are identical, I skip the update.
 
-In one saved group, the original verifier gave all four answers a perfect score. The trainer threw the whole group away. After I added boundary cases, the same four answers looked like this.
+Here is one group of saved responses scored before and after I revised the tests.
 
-| | A | B | C | D |
-|---|---:|---:|---:|---:|
-| Original reward | 1 | 1 | 1 | 1 |
-| Revised reward | 0.931 | 1 | 0.931 | 1 |
-| Revised advantage | −1 | +1 | −1 | +1 |
+<div className="overflow-x-auto">
 
-Those four generations had contained a useful distinction all along.
+| Solution | Original reward | Revised reward | Revised advantage |
+|---|---:|---:|---:|
+| A | 1 | 0.931 | −1 |
+| B | 1 | 1 | +1 |
+| C | 1 | 0.931 | −1 |
+| D | 1 | 1 | +1 |
 
-Across the original 168 responses, revising the tests changed **96 advantage coefficients**. Eleven switched directly from positive to negative or vice versa. Only one of those eleven was itself a false pass. Most of the reversals happened among partially correct answers.
+</div>
 
-This was a replay of fixed responses. It tells me how the trainer would have weighted those answers. Once I actually update the model, the next set of answers can change too.
+The original verifier gave me no training signal at all. With the revised tests, I could use the same four responses to encourage B and D and discourage A and C.
 
-## Two ways to spend the same four samples
+Changing one reward changes the mean and standard deviation for the entire group. Across the 168 saved responses, **96 advantages changed and 11 switched sign**. Only one of those sign changes belonged to a solution that had incorrectly passed every test.
 
-I kept the execution environment fixed and compared two ways of converting results into rewards.
+This replay isolates the effect of editing the verifier on the update I would have made. Once I actually update the model, the next four responses can change as well.
 
-**Dense reward** gives half the score for getting a transaction history entirely right. The other half is split equally between matching individual balances and matching individual usage values, keyed by wallet and event. I average that score across the 25 histories.
+## 4. Turning execution results into rewards
 
-**Exact-priority** starts with the same scores. If any answer in the group passes everything, I give each passing answer one and every other answer zero. If nobody passes, I keep the partial scores.
+Once I had a verifier I could experiment with how much of its output to use for training.
 
-The entire intervention is small enough to fit here.
+The simplest choice is a binary reward. A program either passes every test or gets zero. In an early calibration, the model failed every attempt in six groups involving strict rejection. Binary rewards would have skipped all six updates, even when some programs got most of the state transitions right.
 
-```python
-scores = [row["reward"] for row in group]
+I compared two alternatives.
 
-if arm == "priority" and max(scores) == 1:
-    scores = [float(score == 1) for score in scores]
-```
+**Dense reward.** For each history, half the score comes from getting the entire output right. The other half is split equally between F1 scores for balances and daily usage, matching each value by merchant, wallet and event. I average over the 25 histories.
 
-Back to the opening example. I checked the saved traces. Both runs actually generated the same four answers in group three.
+**Exact-priority reward.** I start with the dense scores. If any solution in the group passes all the tests, I assign 1 to every perfect solution and 0 to the rest. Otherwise I keep the dense scores.
 
-| Solution | Dense advantage | Exact-priority advantage |
-|---|---:|---:|
-| A | −1.05 | −0.58 |
-| B | −0.65 | −0.58 |
-| C | **+0.14** | **−0.58** |
-| D | +1.57 | +1.73 |
+Here is a group where both runs generated the same four solutions.
 
-The cost of this switch is real. When D exists, the trainer loses the distinction between A and C. On the other hand, if I used binary rewards all the time, I'd also lose that distinction when nobody solved the problem. In an earlier calibration, all six sampled groups involving strict rejection had zero correct answers. Pure binary scoring would have skipped every one.
+<div className="overflow-x-auto">
 
-There's a useful subtlety here. In the very first group, three answers passed and the fourth scored 0.173. Turning 0.173 into zero changed the raw reward but left the standardised advantages unchanged. With only two distinct scores, standardisation already removes the size of the gap. The switch changes the relative weights when there is a perfect solution **and the failures differ in quality**. That happened in 27 of the dense run's 64 groups.
+| Solution | Dense score | Dense advantage | Exact-priority advantage |
+|---|---:|---:|---:|
+| A | 0.359 | −1.05 | −0.58 |
+| B | 0.456 | −0.65 | −0.58 |
+| C | 0.650 | **+0.14** | **−0.58** |
+| D | 1.000 | +1.57 | +1.73 |
 
-## The experiment
+</div>
 
-I picked eight practice specifications from a larger synthetic curriculum. I deliberately included tasks Qwen sometimes solved and harder ones it rarely solved. The development set contained 16 different specifications from the same generator. The model saw one fixed worked example in every condition.
+Solution C implemented partial debits when the prompt required strict rejection. It agreed with the correct solution whenever the debit fit within the available allowance. That was enough to put its score above the group average of 0.616.
 
-I ran the 4-bit model locally on an M2 Max using MLX. I froze the base weights and trained rank-8 LoRA adapters on four projections in the final transformer block, giving me 458,752 trainable parameters.
+The verifier caught the bug in both runs. **The reward function determined whether the model was encouraged to repeat it.**
 
-Both arms started with identical adapter weights, task order and sampling seeds. Each got 64 groups of four responses. I used one on-policy update per nonflat group, weighting the mean token loss of each response by its relative advantage. Dense made 57 updates and exact-priority made 49. They used about 42,000 generated training tokens each.
+## 5. Evaluating the environment
 
-For evaluation, I sampled four answers per specification using the same evaluation seeds across checkpoints. Each answer had to pass the standard 25 histories and a further 268 checks. Practice repeated the training prompts with fresh draws. Development used prompts excluded from optimisation.
+I wanted to separate two ways a model could fail to generalise.
 
-The baseline, both training runs and all evaluations took about eight hours in total.
+- **New inputs, same specification.** Does the program still work when I change the sequence of events? I required each solution to pass the original 25 histories and 268 additional checks.
+- **New specifications.** Can the model write code for rules it didn't see in that combination during training? I held out 16 specifications from the same generator and applied the same checks to them.
 
-## The two scoreboards disagreed
+### Training setup
+
+I selected **8 practice policies** that ranged from relatively easy to rarely solved, and **16 development policies** from the same generator. The model saw the same worked example in every prompt. Only the eight practice policies were used to update the model.
+
+I ran the 4-bit version of Qwen3.6-27B on an M2 Max using MLX. I froze the base model and trained rank-8 LoRA adapters on four projections in the final transformer block, for a total of 458,752 trainable parameters.
+
+Both runs started with the same adapter weights, problem order and sampling seeds. Each run consisted of 64 groups of four solutions, or 256 training responses. For each group with unequal rewards, I took one gradient step, weighting each solution's mean token loss by its advantage. This gave 57 updates for dense rewards and 49 for exact-priority.
+
+I evaluated the original model once and each fine-tuned model after 32 and 64 groups. I sampled four fresh solutions per specification using matched evaluation seeds. That gives 32 attempts on the eight practice specifications and 64 on the sixteen held-out development specifications.
+
+### Does better performance on practice tasks transfer?
+
+![Practice and development pass rates for dense and exact-priority rewards.](/verifiable-rl-envs/reward-comparison.svg)
+
+*Each point shows the fraction of generated solutions that passed every check. Both runs start from the same frozen model at group 0. The ordering of the two models reverses between practice and development.*
 
 <div className="overflow-x-auto">
 
@@ -134,13 +187,11 @@ The baseline, both training runs and all evaluations took about eight hours in t
 
 </div>
 
-![Dense rewards lead on practice policies, while exact-priority rewards lead on development policies at both checkpoints.](/verifiable-rl-envs/reward-comparison.svg)
+The dense model led on practice tasks with 21/32 successes. On unseen specifications, exact-priority finished at 47/64, compared with 35/64 for dense rewards and 30/64 for the original model.
 
-At the halfway point, dense training had doubled the number of practice successes. On development it had lost three.
+### Which rules accounted for the difference?
 
-By the end, both adapters beat the frozen model on both sets. Exact-priority went from a baseline of 46.9% to **73.4% on development**. Across matched draws, it gained 19 successes and lost two.
-
-I expected the difference between the adapters to come from the harder tasks. The model had struggled most with strict rejection, where a debit must either go through in full or leave the wallet untouched. So I split the development results by that rule.
+Because the task generator records the rules for every problem, I could split the results by the behaviour each program had to implement. I expected most of the difference to come from strict rejection, where the original model solved only one of 24 attempts.
 
 <div className="overflow-x-auto">
 
@@ -151,15 +202,13 @@ I expected the difference between the adapters to come from the harder tasks. Th
 
 </div>
 
-The two adapters finished **one answer apart** on strict rejection. Eleven of the twelve extra successes for exact-priority came from partial payments.
+The two models finished one answer apart on strict rejection. **Eleven of the twelve extra successes came from the rule the original model already handled well.**
 
-The clearest example was protecting a minimum wallet balance. The frozen model scored 12/12. Dense training dropped to 8/12. Exact-priority finished at 12/12.
+This is why I'd track acquisition and retention separately in the next version of the environment. An increase in the overall pass rate can hide a drop in performance on tasks the model could already solve.
 
-That changed the question I wanted to ask next. When a model learns a new rule, what determines whether it keeps applying the old ones correctly?
+## 6. Limitations and next steps
 
-## How much should I believe this?
-
-There are 64 development answers, but only 16 policies. Four draws from the same prompt share a lot. I resampled whole policies 20,000 times, keeping the four matched draws together.
+The 64 development responses come from only 16 specifications. I resampled whole specifications 20,000 times, keeping the four matched attempts together. The differences below are in percentage points.
 
 <div className="overflow-x-auto">
 
@@ -171,23 +220,13 @@ There are 64 development answers, but only 16 policies. Four draws from the same
 
 </div>
 
-The comparison I care about most, exact-priority versus dense, still includes zero. And those intervals hold the trained adapters fixed. I have one completed training seed for this comparison.
+The interval for exact-priority versus dense includes zero. I also ran only one training seed, so these intervals don't capture variation across training runs. I used development results to decide which approach to pursue.
 
-The policies also share a generator and a SQL scaffold. Development informed which approach I wanted to pursue. A stronger test would repeat both training arms, freeze the selection rule and evaluate on independently written problems. I'd especially like to see whether the same behaviour survives a change from wallet limits to API rate limiting.
+The larger question for me is how much of the skill transfers outside this environment. Every problem shares a generator, a vocabulary and a SQL template. The model could learn a collection of useful SQLite expressions and still struggle to implement the same logic elsewhere.
 
-## One more knob I want to turn
+I'd like to return to the API rate limiter from the introduction. A daily allowance becomes a request quota, and the first debit of a new day becomes the first request in a new time window. I could write those tasks independently, hold them out during development and check whether training on one system improves performance on the other.
 
-Suppose a model independently solves a given prompt with probability $p$ per draw. With a group of size $G$, the probability that exact-priority falls back to partial credit is
-
-$$
-P(\text{no perfect answer})=(1-p)^G.
-$$
-
-At a 10% success rate, four samples give the model partial credit about 66% of the time. With sixteen samples that falls to 19%.
-
-So changing the group size also changes how often the model gets to learn from near misses. I'd like to vary that while holding the generation budget fixed, then measure acquisition and retention separately.
-
-For now, the most useful thing I learned came from looking at those four answers side by side. I used to ask how close C was to being correct. Now I also ask what else the model generated in the same batch.
+That would give me a more direct test of the skill I set out to teach. Can the model read a new specification, work out which state needs to persist, and update it correctly at the boundary?
 
 ---
 
