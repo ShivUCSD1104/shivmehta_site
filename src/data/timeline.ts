@@ -119,7 +119,7 @@ export const projects: TimelineEntry[] = [
     sortKey: 2026 * 12 + 12,
     summary:
       "Built a verifiable reinforcement learning environment for training LLMs to turn written specifications into working SQL. It generates programming tasks, checks model outputs against a reference implementation, and uses the results to reward correct behaviour.",
-    images: ["/verifiable-rl-envs/reward-comparison.svg"],
+    images: ["/verifiable-rl-envs/environment.svg"],
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/verifiable-rl-envs" },
       { label: "write-up", href: "/blog/verifiable-rl-envs" },

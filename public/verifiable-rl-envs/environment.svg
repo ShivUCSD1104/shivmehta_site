@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="244" height="110" viewBox="0 0 244 110" font-family="system-ui, sans-serif" font-size="11" font-weight="600" text-anchor="middle">
+  <title>From task to SQL to reward</title>
+  <desc>The LLM receives a task and submits SQL to a verifier. The verifier runs hidden tests and returns a reward for training.</desc>
+  <rect width="244" height="110" fill="#fdfdfb"/>
+  <g stroke="#53647a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M51 38H81m-5-4 5 4-5 4M131 38H179m-5-4 5 4-5 4"/>
+    <path stroke="#08755d" d="M207 61v22q0 6-6 6h-20m-49 0h-20q-6 0-6-6V62m-4 5 4-5 4 5"/>
+  </g>
+  <g fill="#24364e">
+    <text x="29" y="17">Task</text>
+    <text x="106" y="17">LLM</text>
+    <text x="207" y="17">Verifier</text>
+    <text x="155" y="31" font-family="monospace" fill="#53647a">SQL</text>
+    <text x="156" y="93" fill="#08755d">Reward</text>
+  </g>
+  <g stroke="#58677d" stroke-width="1.5" stroke-linejoin="round">
+    <path fill="#f0f3f7" d="M16 24h18l9 9v23H16z"/>
+    <path fill="none" d="M34 24v9h9M22 36h9m-9 6h15m-15 6h11"/>
+  </g>
+  <rect x="86" y="23" width="40" height="34" rx="7" fill="#e8efff" stroke="#365ab2" stroke-width="1.5"/>
+  <path d="M95 33l11-3 11 10-11 10-11-17 11 7-11 7 11-17m-11 17 11 3m0-10h11" fill="none" stroke="#6787cc"/>
+  <g fill="#294f9f">
+    <circle cx="95" cy="33" r="2.5"/><circle cx="95" cy="47" r="2.5"/>
+    <circle cx="106" cy="30" r="2.5"/><circle cx="106" cy="40" r="2.5"/><circle cx="106" cy="50" r="2.5"/>
+    <circle cx="117" cy="40" r="2.5"/>
+  </g>
+  <rect x="187" y="23" width="40" height="34" rx="6" fill="#e4f6ef" stroke="#08755d" stroke-width="1.5"/>
+  <path d="M194 31l2 2 4-5m-6 12 2 2 4-5m-6 10 5 5m0-5-5 5M206 31h14m-14 9h14m-14 9h10" fill="none" stroke="#08755d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
