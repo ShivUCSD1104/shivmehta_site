@@ -27,6 +27,10 @@ I built a [SQLite environment](https://github.com/ShivUCSD1104/verifiable-rl-env
 
 In this environment, one interaction consists of a programming problem, a single submission from the model and a numerical reward. The generated program runs for many steps. The model only sees the prompt and gets no opportunity to revise its submission.
 
+![The LLM receives a task, submits SQL to the verifier and gets a training reward based on the test results.](/verifiable-rl-envs/environment.svg)
+
+*The reward feeds into the next model update. The model never sees the hidden tests or their outputs.*
+
 There are three parts to the environment.
 
 1. A **task generator** produces related programming problems by varying the specification.
