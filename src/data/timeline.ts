@@ -118,7 +118,7 @@ export const projects: TimelineEntry[] = [
     end: "Dec 2026",
     sortKey: 2026 * 12 + 12,
     summary:
-      "Built a SQLite wallet simulator to study partial credit in reinforcement learning. In one Qwen3.6-27B fine-tuning run, dense rewards led on practice tasks, but prioritising exact solutions yielded 47/64 passes on unseen policies versus 35/64 for dense rewards.",
+      "Built a verifiable reinforcement learning environment for training LLMs to turn written specifications into working SQL. It generates programming tasks, checks model outputs against a reference implementation, and uses the results to reward correct behaviour.",
     images: ["/verifiable-rl-envs/reward-comparison.svg"],
     links: [
       { label: "GitHub", href: "https://github.com/ShivUCSD1104/verifiable-rl-envs" },
