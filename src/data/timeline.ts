@@ -113,6 +113,19 @@ export const experience: TimelineEntry[] = [
 // ── Projects: a separate reverse-chron stream (tabular, no logos/subtitles).
 export const projects: TimelineEntry[] = [
   {
+    heading: "Verifiable RL Environments",
+    start: "Dec 2026",
+    end: "Dec 2026",
+    sortKey: 2026 * 12 + 12,
+    summary:
+      "Built a SQLite wallet simulator to study partial credit in reinforcement learning. In one Qwen3.6-27B fine-tuning run, dense rewards led on practice tasks, but prioritising exact solutions yielded 47/64 passes on unseen policies versus 35/64 for dense rewards.",
+    images: ["/verifiable-rl-envs/reward-comparison.svg"],
+    links: [
+      { label: "GitHub", href: "https://github.com/ShivUCSD1104/verifiable-rl-envs" },
+      { label: "write-up", href: "/blog/verifiable-rl-envs" },
+    ],
+  },
+  {
     heading: "False-Belief Representation & Causality",
     start: "Sep 2026",
     end: "Sep 2026",

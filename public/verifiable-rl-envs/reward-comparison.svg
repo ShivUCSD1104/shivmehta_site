@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" font-family="system-ui, sans-serif" font-size="19" fill="#253242">
+  <title>Pass rate by training group on practice and development policies</title>
+  <rect width="800" height="360" fill="white"/>
+  <text x="220" y="79" text-anchor="middle" font-size="23" font-weight="600">Practice</text>
+  <path d="M80 284.0h280" stroke="#dae0e6"/><text x="68" y="290.0" text-anchor="end">0%</text>
+  <path d="M80 239.0h280" stroke="#dae0e6"/><text x="68" y="245.0" text-anchor="end">20%</text>
+  <path d="M80 194.0h280" stroke="#dae0e6"/><text x="68" y="200.0" text-anchor="end">40%</text>
+  <path d="M80 149.0h280" stroke="#dae0e6"/><text x="68" y="155.0" text-anchor="end">60%</text>
+  <path d="M80 104.0h280" stroke="#dae0e6"/><text x="68" y="110.0" text-anchor="end">80%</text>
+  <text x="80" y="312" text-anchor="middle">0</text>
+  <text x="220" y="312" text-anchor="middle">32</text>
+  <text x="360" y="312" text-anchor="middle">64</text>
+  <g stroke="#2665a7" fill="#2665a7" stroke-width="4">
+    <path d="M216 28h44"/><text x="272" y="35" stroke="none" fill="#253242">Dense</text>
+    <polyline fill="none" points="80,227.75 220,171.50 360,136.34"/>
+    <circle cx="220" cy="171.50" r="5"/>
+    <circle cx="360" cy="136.34" r="5"/>
+    <circle cx="238" cy="28.00" r="5"/>
+  </g>
+  <g stroke="#bc501c" fill="#bc501c" stroke-width="4">
+    <path d="M380 28h44"/><text x="436" y="35" stroke="none" fill="#253242">Exact-priority</text>
+    <polyline fill="none" points="80,227.75 220,185.56 360,171.50"/>
+    <rect x="215" y="180.56" width="10" height="10"/>
+    <rect x="355" y="166.50" width="10" height="10"/>
+    <rect x="397" y="23.00" width="10" height="10"/>
+  </g>
+  <circle cx="80" cy="227.75" r="7" fill="#253242"/>
+  <text x="606" y="79" text-anchor="middle" font-size="23" font-weight="600">Development</text>
+  <path d="M466 284.0h280" stroke="#dae0e6"/><text x="454" y="290.0" text-anchor="end">0%</text>
+  <path d="M466 239.0h280" stroke="#dae0e6"/><text x="454" y="245.0" text-anchor="end">20%</text>
+  <path d="M466 194.0h280" stroke="#dae0e6"/><text x="454" y="200.0" text-anchor="end">40%</text>
+  <path d="M466 149.0h280" stroke="#dae0e6"/><text x="454" y="155.0" text-anchor="end">60%</text>
+  <path d="M466 104.0h280" stroke="#dae0e6"/><text x="454" y="110.0" text-anchor="end">80%</text>
+  <text x="466" y="312" text-anchor="middle">0</text>
+  <text x="606" y="312" text-anchor="middle">32</text>
+  <text x="746" y="312" text-anchor="middle">64</text>
+  <g stroke="#2665a7" fill="#2665a7" stroke-width="4">
+    <polyline fill="none" points="466,178.53 606,189.08 746,160.95"/>
+    <circle cx="606" cy="189.08" r="5"/>
+    <circle cx="746" cy="160.95" r="5"/>
+  </g>
+  <g stroke="#bc501c" fill="#bc501c" stroke-width="4">
+    <polyline fill="none" points="466,178.53 606,150.41 746,118.77"/>
+    <rect x="601" y="145.41" width="10" height="10"/>
+    <rect x="741" y="113.77" width="10" height="10"/>
+  </g>
+  <circle cx="466" cy="178.53" r="7" fill="#253242"/>
+  <text x="400" y="346" text-anchor="middle">Training groups</text>
+</svg>
